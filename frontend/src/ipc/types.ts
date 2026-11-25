@@ -1,0 +1,15 @@
+export type CallState = "dialing" | "ringing_out" | "ringing_in" | "active" | "held" | "ended";
+export type CallResult = "answered" | "missed" | "rejected" | "failed" | "forwarded";
+
+export interface CallInfo {
+  id: string;
+  account: string;
+  direction: "in" | "out";
+  remote: string;
+  state: CallState;
+  muted: boolean;
+  startedAt: string;
+  answeredAt?: string | null;
+  result?: CallResult;
+  endCode?: number;
+}

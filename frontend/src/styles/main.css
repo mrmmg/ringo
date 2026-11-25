@@ -1,0 +1,85 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@import "@fontsource/vazirmatn/400.css";
+@import "@fontsource/vazirmatn/500.css";
+@import "@fontsource/vazirmatn/600.css";
+@import "@fontsource/vazirmatn/700.css";
+
+@theme inline {
+  --color-app: var(--bg-app);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-divider: var(--divider);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-switch-off: var(--switch-off);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-tint: var(--accent-tint);
+  --color-accent-wash: var(--accent-wash);
+  --color-accent-ring: var(--accent-ring);
+  --color-on-accent: var(--on-accent);
+  --color-ok: var(--ok);
+  --color-ok-text: var(--ok-text);
+  --color-ok-bg: var(--ok-bg);
+  --color-ok-border: var(--ok-border);
+  --color-accept: var(--accept);
+  --color-busy: var(--busy);
+  --color-offline: var(--offline);
+  --color-danger: var(--danger);
+  --color-danger-text: var(--danger-text);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-border: var(--danger-border);
+  --color-danger-solid: var(--danger-solid);
+
+  --font-sans: var(--font-sans);
+
+  --shadow-popover: var(--shadow-popover);
+  --shadow-window: var(--shadow-window);
+
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
+  --radius-2xl: var(--r-2xl);
+
+  --text-timer: var(--fs-timer);
+  --text-display: var(--fs-display);
+  --text-title: var(--fs-title);
+  --text-subtitle: var(--fs-subtitle);
+  --text-input: var(--fs-input);
+  --text-body: var(--fs-body);
+  --text-small: var(--fs-small);
+  --text-caption: var(--fs-caption);
+}
+
+/* shadow tokens added to the design tokens (noted for review) */
+:root {
+  --shadow-popover: 0 12px 32px color-mix(in srgb, var(--text) 14%, transparent);
+  --shadow-window: 0 16px 40px color-mix(in srgb, var(--text) 16%, transparent);
+}
+
+html, body, #app { height: 100%; margin: 0; }
+body {
+  background: var(--bg-app);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+}
+button { font-family: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring-pulse { animation: none !important; }
+}
+@keyframes ring-pulse {
+  0% { transform: scale(1); opacity: 0.9; }
+  100% { transform: scale(1.25); opacity: 0; }
+}
+.ring-pulse { animation: ring-pulse 1.6s ease-out infinite; }
