@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=softphone
+Exec=softphone
+Icon=softphone
+Categories=Development;
+Terminal=false
+Keywords=wails
+Version=1.0
+StartupNotify=false
