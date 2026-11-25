@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تایپوگرافی، فاصله و گوشه‌ها</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div dir="rtl" style="width:1040px;box-sizing:border-box;padding:48px;display:flex;flex-direction:column;gap:28px;background:#F2F4F8;color:#14181F;font-family:'Vazirmatn',system-ui,sans-serif">
+
+<div>
+<h1 style="margin:0;font-size:28px;font-weight:700">مبانی · نوشتار، فاصله، گوشه</h1>
+<p style="margin:8px 0 0;font-size:14.5px;line-height:1.9;color:#454E5C">فونت همه‌جا وزیرمتن است. اندازه‌ها بر حسب پیکسل CSS هستند. فاصله‌ها و گوشه‌ها فقط از همین پله‌ها انتخاب می‌شوند.</p>
+</div>
+
+<div style="display:flex;gap:24px;align-items:flex-start">
+
+<section style="flex:1.25;min-width:0;background:#FFFFFF;border:1px solid #E3E7EE;border-radius:20px;padding:8px 24px">
+<h2 style="margin:16px 0 4px;font-size:15px;font-weight:700">نوشتار</h2>
+<sc-for list="{{type}}" as="t" hint-placeholder-count="9">
+<div style="display:flex;align-items:center;gap:16px;min-height:62px;border-bottom:1px solid #EEF1F6;padding:8px 0">
+<div style="flex:1;min-width:0;font-size:{{t.size}}px;font-weight:{{t.weight}};line-height:1.5;{{t.extra}}">{{t.sample}}</div>
+<div style="width:176px;flex:none">
+<div dir="ltr" style="font-size:12.5px;font-weight:700;text-align:right">{{t.name}} · {{t.size}}/{{t.weight}}</div>
+<div style="font-size:12.5px;color:#5B6472;margin-top:2px">{{t.use}}</div>
+</div>
+</div>
+</sc-for>
+</section>
+
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:20px">
+
+<section style="background:#FFFFFF;border:1px solid #E3E7EE;border-radius:20px;padding:8px 24px 18px">
+<h2 style="margin:16px 0 10px;font-size:15px;font-weight:700">فاصله</h2>
+<sc-for list="{{spacing}}" as="p" hint-placeholder-count="8">
+<div style="display:flex;align-items:center;gap:12px;height:28px">
+<span dir="ltr" style="width:84px;font-size:12.5px;font-weight:700;text-align:right">{{p.token}}</span>
+<span style="width:{{p.px}}px;height:12px;border-radius:3px;background:#4F46E5"></span>
+<span dir="ltr" style="font-size:12.5px;color:#5B6472">{{p.px}}</span>
+</div>
+</sc-for>
+</section>
+
+<section style="background:#FFFFFF;border:1px solid #E3E7EE;border-radius:20px;padding:8px 24px 20px">
+<h2 style="margin:16px 0 12px;font-size:15px;font-weight:700">گوشه</h2>
+<div style="display:flex;flex-wrap:wrap;gap:14px">
+<sc-for list="{{radius}}" as="r" hint-placeholder-count="6">
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:74px">
+<div style="width:56px;height:56px;border:2px solid #4F46E5;background:#EEF0FB;border-radius:{{r.px}}px"></div>
+<div dir="ltr" style="font-size:12px;font-weight:700">{{r.token}}</div>
+<div style="font-size:11.5px;color:#5B6472;text-align:center;line-height:1.5">{{r.use}}</div>
+</div>
+</sc-for>
+</div>
+</section>
+</div>
+</div>
+
+<section style="background:#FFFFFF;border:1px solid #E3E7EE;border-radius:20px;padding:20px 24px">
+<h2 style="margin:0 0 8px;font-size:15px;font-weight:700">ابعاد و قواعد</h2>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;font-size:13.5px;line-height:2;color:#454E5C">
+<div>ارتفاع کنترل‌ها: دکمهٔ آیکونی ۳۸، فیلد و دکمهٔ معمولی ۴۴، دکمهٔ تماس و پاسخ ۵۶ تا ۶۰</div>
+<div>ردیف لیست ۵۸ تا ۶۲، آواتار ۳۸ تا ۴۲ در لیست، ۷۲ تا ۱۱۲ در تماس</div>
+<div>صفحه‌کلید: کلید ۵۲ تا ۶۲ با گوشهٔ ۱۴ تا ۱۶، دکمهٔ کنترل تماس دایره‌ای ۶۴</div>
+<div>راست‌به‌چپ در ریشه؛ شماره‌ها و داخلی‌ها با <span dir="ltr">dir="ltr"</span> و ارقام فارسی</div>
+<div>آیکون‌ها خطی با ضخامت ۱٫۸ تا ۲، گوشهٔ گرد، بدون ایموجی، با <span dir="ltr">aria-label</span> برای دکمه‌های بدون متن</div>
+<div>حداقل کنتراست متن ۴٫۵ به ۱؛ وضعیت حضور همیشه با متن هم نوشته می‌شود، نه فقط رنگ نقطه</div>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1040,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const type = [
+      { name: 'timer', size: 34, weight: 500, extra: 'letter-spacing:2px', sample: '۰۲:۱۴', use: 'زمان‌سنج تماس' },
+      { name: 'display', size: 28, weight: 700, extra: '', sample: 'مریم احمدی', use: 'نام در تماس فعال' },
+      { name: 'title', size: 20, weight: 700, extra: '', sample: 'تماس‌های اخیر', use: 'عنوان صفحه و پنل' },
+      { name: 'subtitle', size: 15, weight: 700, extra: '', sample: 'حساب SIP', use: 'عنوان گروه' },
+      { name: 'input', size: 17, weight: 400, extra: '', sample: 'نام یا شماره را بنویس', use: 'فیلد فرمان' },
+      { name: 'body-strong', size: 14.5, weight: 600, extra: '', sample: 'پشتیبانی فنی', use: 'نام در لیست' },
+      { name: 'body', size: 14.5, weight: 500, extra: '', sample: 'مزاحم نشوید', use: 'متن و ردیف تنظیمات' },
+      { name: 'small', size: 13, weight: 500, extra: 'color:#454E5C', sample: 'داخلی ۱۰۲ · متصل', use: 'نوار وضعیت، برچسب' },
+      { name: 'caption', size: 12.5, weight: 400, extra: 'color:#5B6472', sample: 'ورودی · ۴:۱۲ · ۱۰:۱۵', use: 'زیرنویس ردیف، زمان' },
+    ];
+    const spacing = [
+      { token: '--space-1', px: 4 }, { token: '--space-2', px: 8 }, { token: '--space-3', px: 12 },
+      { token: '--space-4', px: 16 }, { token: '--space-5', px: 20 }, { token: '--space-6', px: 24 },
+      { token: '--space-8', px: 32 }, { token: '--space-12', px: 48 },
+    ];
+    const radius = [
+      { token: '--r-sm', px: 10, use: 'دکمهٔ آیکونی' },
+      { token: '--r-md', px: 12, use: 'فیلد، دکمه' },
+      { token: '--r-lg', px: 16, use: 'کارت، لیست' },
+      { token: '--r-xl', px: 20, use: 'پنل بزرگ' },
+      { token: '--r-2xl', px: 24, use: 'کارت تماس' },
+      { token: '--r-pill', px: 999, use: 'چیپ، کلید' },
+    ];
+    return { type, spacing, radius };
+  }
+}
+</script>
+</body>
+</html>

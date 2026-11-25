@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>رنگ‌ها، تم روشن</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div dir="rtl" style="width:1040px;box-sizing:border-box;padding:48px;display:flex;flex-direction:column;gap:28px;background:#F2F4F8;color:#14181F;font-family:'Vazirmatn',system-ui,sans-serif">
+
+<div>
+<h1 style="margin:0;font-size:28px;font-weight:700">رنگ‌ها · تم روشن</h1>
+<p style="margin:8px 0 0;font-size:14.5px;line-height:1.9;color:#454E5C">هر رنگ یک توکن دارد و در کد فقط با نام توکن (CSS variable) استفاده می‌شود، نه با کد هگز. رنگ تأکید یکی است (ایندیگو). سبز فقط برای وضعیت اتصال و «پاسخ»، قرمز فقط برای خطا، بی‌پاسخ و پایان تماس.</p>
+</div>
+
+<section>
+<h2 style="margin:0 0 12px;font-size:15px;font-weight:700">خنثی</h2>
+<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px">
+<sc-for list="{{neutrals}}" as="s" hint-placeholder-count="11">
+<div style="border:1px solid #E3E7EE;border-radius:14px;background:#FFFFFF;overflow:hidden">
+<div style="height:56px;background:{{s.hex}};border-bottom:1px solid #E3E7EE"></div>
+<div style="padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px">
+<div dir="ltr" style="font-size:12.5px;font-weight:700;text-align:right;color:#14181F">{{s.token}}</div>
+<div dir="ltr" style="font-size:12.5px;text-align:right;color:#5B6472">{{s.hex}}</div>
+<div style="font-size:12.5px;line-height:1.6;color:#454E5C;margin-top:4px">{{s.use}}</div>
+</div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section>
+<h2 style="margin:0 0 12px;font-size:15px;font-weight:700">تأکید (ایندیگو)</h2>
+<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px">
+<sc-for list="{{accent}}" as="s" hint-placeholder-count="5">
+<div style="border:1px solid #E3E7EE;border-radius:14px;background:#FFFFFF;overflow:hidden">
+<div style="height:56px;background:{{s.hex}};border-bottom:1px solid #E3E7EE"></div>
+<div style="padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px">
+<div dir="ltr" style="font-size:12.5px;font-weight:700;text-align:right;color:#14181F">{{s.token}}</div>
+<div dir="ltr" style="font-size:12.5px;text-align:right;color:#5B6472">{{s.hex}}</div>
+<div style="font-size:12.5px;line-height:1.6;color:#454E5C;margin-top:4px">{{s.use}}</div>
+</div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section>
+<h2 style="margin:0 0 12px;font-size:15px;font-weight:700">وضعیت و معنا</h2>
+<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px">
+<sc-for list="{{status}}" as="s" hint-placeholder-count="12">
+<div style="border:1px solid #E3E7EE;border-radius:14px;background:#FFFFFF;overflow:hidden">
+<div style="height:56px;background:{{s.hex}};border-bottom:1px solid #E3E7EE"></div>
+<div style="padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px">
+<div dir="ltr" style="font-size:12.5px;font-weight:700;text-align:right;color:#14181F">{{s.token}}</div>
+<div dir="ltr" style="font-size:12.5px;text-align:right;color:#5B6472">{{s.hex}}</div>
+<div style="font-size:12.5px;line-height:1.6;color:#454E5C;margin-top:4px">{{s.use}}</div>
+</div>
+</div>
+</sc-for>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1040,"height":1700}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const neutrals = [
+      { token: '--bg-app', hex: '#F2F4F8', use: 'پس‌زمینهٔ کل برنامه' },
+      { token: '--surface', hex: '#FFFFFF', use: 'کارت، لیست، نوار بالا، پنل' },
+      { token: '--surface-subtle', hex: '#F8F9FC', use: 'داخل فیلد متن و ناحیهٔ یادداشت' },
+      { token: '--surface-muted', hex: '#EEF1F6', use: 'دکمهٔ آیکونی، تب غیرفعال، قطعهٔ کنترل' },
+      { token: '--border', hex: '#E3E7EE', use: 'کادر کارت و لیست' },
+      { token: '--border-strong', hex: '#DDE2EA', use: 'کادر فیلد و دکمهٔ ثانویه' },
+      { token: '--divider', hex: '#EEF1F6', use: 'خط جداکنندهٔ ردیف‌ها' },
+      { token: '--text', hex: '#14181F', use: 'متن اصلی' },
+      { token: '--text-2', hex: '#454E5C', use: 'برچسب و متن ثانویه' },
+      { token: '--text-3', hex: '#5B6472', use: 'توضیح، زمان، شمارهٔ داخلی' },
+      { token: '--switch-off', hex: '#CBD1DB', use: 'کلید خاموش' },
+    ];
+    const accent = [
+      { token: '--accent', hex: '#4F46E5', use: 'دکمهٔ اصلی، کلید روشن، آیکون تماس، فوکوس' },
+      { token: '--accent-text', hex: '#3F3AB8', use: 'متن روی پس‌زمینهٔ تأکیدی، تب فعال' },
+      { token: '--accent-tint', hex: '#EEF0FB', use: 'پس‌زمینهٔ آواتار، دکمهٔ تماس ملایم، تب فعال' },
+      { token: '--accent-wash', hex: '#F4F5FE', use: 'ردیف انتخاب‌شده در لیست' },
+      { token: '--accent-ring', hex: '#C7C9F4', use: 'حلقهٔ زنگ تماس ورودی' },
+    ];
+    const status = [
+      { token: '--ok', hex: '#1FAA6B', use: 'نقطهٔ «آماده» و «متصل»' },
+      { token: '--ok-text', hex: '#0B6B49', use: 'متن وضعیت متصل' },
+      { token: '--ok-bg', hex: '#E8F6EF', use: 'نوار وضعیت متصل' },
+      { token: '--ok-border', hex: '#CDEBDD', use: 'کادر نوار متصل' },
+      { token: '--accept', hex: '#0B7F57', use: 'فقط دکمهٔ «پاسخ»' },
+      { token: '--busy', hex: '#E0A100', use: 'نقطهٔ «در مکالمه»' },
+      { token: '--offline', hex: '#A3ABB8', use: 'نقطهٔ «آفلاین»' },
+      { token: '--danger', hex: '#C0392B', use: 'بی‌پاسخ، پایان تماس، متن خطا' },
+      { token: '--danger-text', hex: '#B3261E', use: 'متن روی پس‌زمینهٔ خطا' },
+      { token: '--danger-bg', hex: '#FBE9E7', use: 'دکمهٔ «رد»، نوار خطا' },
+      { token: '--danger-border', hex: '#F4CFCB', use: 'کادر نوار خطا' },
+    ];
+    return { neutrals, accent, status };
+  }
+}
+</script>
+</body>
+</html>

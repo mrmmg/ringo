@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تماس ورودی</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,a{font-family:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid #4F46E5;outline-offset:2px}
+</style>
+</helmet>
+<div dir="rtl" style="width:460px;height:340px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px;padding:24px;background:#FFFFFF;color:#14181F;font-family:'Vazirmatn',system-ui,sans-serif;border-radius:24px;border:1px solid #DDE2EA;box-shadow:0 16px 40px rgba(20,24,31,0.16)">
+
+<div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#5B6472">
+<span style="display:flex;align-items:center;gap:8px;font-weight:600;color:#3F3AB8"><span style="width:8px;height:8px;border-radius:50%;background:#4F46E5"></span>تماس ورودی</span>
+<span>به داخلی <span dir="ltr">102</span></span>
+</div>
+
+<div style="display:flex;align-items:center;gap:18px">
+<div style="position:relative;width:76px;height:76px;flex:none">
+<span style="position:absolute;inset:-8px;border-radius:50%;border:2px solid #C7C9F4"></span>
+<span style="position:absolute;inset:-16px;border-radius:50%;border:2px solid #E4E5FA"></span>
+<div style="position:absolute;inset:0;border-radius:50%;background:#EEF0FB;color:#3F3AB8;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:600">م</div>
+</div>
+<div style="flex:1;min-width:0">
+<div style="font-size:24px;font-weight:700">مریم احمدی</div>
+<div style="font-size:13.5px;color:#5B6472;margin-top:4px">داخلی <span dir="ltr">104</span> · واحد فروش</div>
+</div>
+</div>
+
+<div style="display:flex;gap:10px;margin-top:auto">
+<button aria-label="رد تماس" style="flex:1;height:56px;border-radius:16px;border:0;background:#FBE9E7;color:#B3261E;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" transform="rotate(135 12 12)"/></svg>
+رد
+</button>
+<button aria-label="بی‌صدا کردن زنگ" style="width:56px;height:56px;border-radius:16px;border:1px solid #DDE2EA;background:#FFFFFF;color:#454E5C;display:flex;align-items:center;justify-content:center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0M2 2l20 20"/></svg>
+</button>
+<a href="Call.dc.html" aria-label="پاسخ به تماس" style="flex:1;height:56px;border-radius:16px;background:#0B7F57;color:#FFFFFF;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+پاسخ
+</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":460,"height":340}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

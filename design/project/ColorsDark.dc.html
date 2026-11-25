@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>رنگ‌ها، تم تیره</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div dir="rtl" style="width:1040px;box-sizing:border-box;padding:48px;display:flex;flex-direction:column;gap:24px;background:#0E0F11;color:#F2F3F4;font-family:'Vazirmatn',system-ui,sans-serif">
+
+<div>
+<h1 style="margin:0;font-size:28px;font-weight:700">رنگ‌ها · تم تیره</h1>
+<p style="margin:8px 0 0;font-size:14.5px;line-height:1.9;color:#C4C8CD">همان نام توکن‌های تم روشن با مقدار جدید. نام‌های بدون همتا در تم روشن (مثل <span dir="ltr">--on-accent</span> و <span dir="ltr">--danger-solid</span>) فقط برای تم تیره‌اند. رنگ تأکید در تم تیره لیمویی است و متن روی آن تیره می‌شود.</p>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px">
+<sc-for list="{{tokens}}" as="s" hint-placeholder-count="15">
+<div style="border:1px solid #2A2D31;border-radius:14px;background:#1A1C1F;overflow:hidden">
+<div style="height:56px;background:{{s.hex}};border-bottom:1px solid #2A2D31"></div>
+<div style="padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px">
+<div dir="ltr" style="font-size:12.5px;font-weight:700;text-align:right;color:#F2F3F4">{{s.token}}</div>
+<div dir="ltr" style="font-size:12.5px;text-align:right;color:#9A9FA6">{{s.hex}}</div>
+<div style="font-size:12.5px;line-height:1.6;color:#C4C8CD;margin-top:4px">{{s.use}}</div>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1040,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tokens = [
+      { token: '--bg-app', hex: '#0E0F11', use: 'پس‌زمینهٔ برنامه' },
+      { token: '--surface', hex: '#1A1C1F', use: 'کارت، کلید صفحه، فیلد' },
+      { token: '--divider', hex: '#1E2023', use: 'خط جداکنندهٔ ردیف‌ها' },
+      { token: '--border', hex: '#2A2D31', use: 'کادرها و تب فعال' },
+      { token: '--switch-off', hex: '#3A3E44', use: 'کلید خاموش' },
+      { token: '--text', hex: '#F2F3F4', use: 'متن اصلی' },
+      { token: '--text-2', hex: '#C4C8CD', use: 'متن ثانویه' },
+      { token: '--text-3', hex: '#9A9FA6', use: 'توضیح، زمان، تب غیرفعال' },
+      { token: '--accent', hex: '#B8F25B', use: 'تأکید: تب فعال، دکمهٔ تماس' },
+      { token: '--on-accent', hex: '#0E0F11', use: 'متن و آیکون روی --accent' },
+      { token: '--ok', hex: '#5BD98A', use: 'متصل، آماده' },
+      { token: '--busy', hex: '#F2C14E', use: 'در مکالمه' },
+      { token: '--offline', hex: '#6B7078', use: 'آفلاین' },
+      { token: '--danger', hex: '#FF8A7A', use: 'متن بی‌پاسخ و خطا' },
+      { token: '--danger-solid', hex: '#FF6B5B', use: 'دکمهٔ پایان تماس' },
+    ];
+    return { tokens };
+  }
+}
+</script>
+</body>
+</html>
