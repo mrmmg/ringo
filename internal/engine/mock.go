@@ -219,3 +219,7 @@ func (m *MockEngine) TransferBlind(ctx context.Context, id CallID, _ string) err
 }
 
 func (m *MockEngine) SetAudioDevices(context.Context, *string, *string) error { return nil }
+
+func (m *MockEngine) SetNAT(string, int) {}
+
+func (m *MockEngine) SetAudioProcessing(bool, bool) {}

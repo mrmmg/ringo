@@ -7,7 +7,7 @@ import { useCalls } from "@/stores/calls";
 import { useSettings } from "@/stores/settings";
 import { digits } from "@/lib/format";
 import { normalizeNumber } from "@/lib/phone";
-import { CsvError, previewCsv, type Preview } from "@/lib/csv";
+import { CsvError, SAMPLE_CSV, SAMPLE_CSV_NAME, previewCsv, type Preview } from "@/lib/csv";
 import SearchField from "@/components/base/SearchField.vue";
 import Avatar from "@/components/base/Avatar.vue";
 import BaseButton from "@/components/base/BaseButton.vue";
@@ -75,6 +75,14 @@ async function pickFile(ev: Event) {
     importError.value = e instanceof CsvError && e.code === "tooBig" ? t("csv.tooBig") : t("csv.noHeader");
   }
 }
+/** Hands the user a file in the exact shape the importer accepts. */
+function downloadSample() {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([SAMPLE_CSV], { type: "text/csv;charset=utf-8" }));
+  a.download = SAMPLE_CSV_NAME;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
 function commit() {
   const p = preview.value!;
   p.toAdd.forEach((r) => store.create(r.contact));
@@ -111,6 +119,10 @@ function commit() {
           <input type="file" accept=".csv,text/csv" class="sr-only" @change="pickFile" />
         </label>
       </div>
+      <button type="button" class="self-start text-caption font-semibold text-accent-text underline" @click="downloadSample">
+        {{ t("csv.download") }}
+      </button>
+      <p class="text-caption text-text-3">{{ t("csv.hint") }}</p>
     </section>
 
     <section class="flex min-w-0 flex-1 flex-col gap-[22px] overflow-auto rounded-xl border border-border bg-surface px-8 py-7">

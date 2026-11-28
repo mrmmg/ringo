@@ -1,9 +1,13 @@
 package gosip
 
 import (
+	"strings"
+	"time"
+
 	"github.com/emiago/sipgo/sip"
 
 	"github.com/example/softphone/internal/engine"
+	"github.com/example/softphone/internal/media"
 )
 
 const (
@@ -58,6 +62,53 @@ func (e *Engine) rtpRange() (int, int) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	return e.rtpMin, e.rtpMax
+}
+
+// SetNAT configures the STUN server (host[:port], empty = off) and the DSCP
+// value stamped on outgoing RTP (0 = off). Both apply to the next call.
+func (e *Engine) SetNAT(stun string, dscp int) {
+	if dscp < 0 {
+		dscp = 0
+	}
+	if dscp > 63 {
+		dscp = 63
+	}
+	e.mu.Lock()
+	e.stun, e.dscp = strings.TrimSpace(stun), dscp
+	e.mu.Unlock()
+}
+
+// SetAudioProcessing toggles the microphone DSP chain; it applies to calls that
+// start after the change.
+func (e *Engine) SetAudioProcessing(noise, agc bool) {
+	e.mu.Lock()
+	e.noise, e.agc = noise, agc
+	e.mu.Unlock()
+}
+
+// mark stamps the DSCP value on the socket carrying this call's media.
+func (e *Engine) mark(s *media.Session) {
+	e.mu.Lock()
+	dscp := e.dscp
+	e.mu.Unlock()
+	if dscp > 0 {
+		_ = media.SetDSCP(s.Conn(), dscp)
+	}
+}
+
+// publicAddr is the address to advertise in SDP: the STUN mapping of this exact
+// socket when a server is configured and answers, else localIP. A router does
+// not forward a 192.168.x.x address, so this is what makes calls work off-LAN.
+func (e *Engine) publicAddr(s *media.Session, localIP string) (string, int) {
+	e.mu.Lock()
+	stun := e.stun
+	e.mu.Unlock()
+	if stun != "" {
+		if ip, port, err := media.MappedAddr(s.Conn(), stun, 700*time.Millisecond); err == nil {
+			return ip, port
+		}
+	}
+	return localIP, s.LocalPort()
 }
 
 // forward answers a ringing incoming call with 302 Moved Temporarily.

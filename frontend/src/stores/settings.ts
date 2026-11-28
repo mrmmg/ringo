@@ -34,6 +34,9 @@ export function applyLocale(l: Locale) {
 export const useSettings = defineStore("settings", () => {
   const locale = ref<Locale>(read("locale") === "en" ? "en" : "fa");
   const theme = ref<ThemeMode>((["light", "dark", "system"].includes(read("theme") ?? "") ? read("theme") : "system") as ThemeMode);
+  const timeZone = ref("");
+  const noiseSuppression = ref(true);
+  const agc = ref(false);
   const dnd = ref(false);
   const dndCode = ref<486 | 603>(486);
   const closeToTray = ref(true);
@@ -83,6 +86,7 @@ export const useSettings = defineStore("settings", () => {
   function snapshot(): BackendSettings {
     return {
       inputDevice: inputDevice.value, outputDevice: outputDevice.value, ringDevice: ringDevice.value,
+      timeZone: timeZone.value, noiseSuppression: noiseSuppression.value, agc: agc.value,
       ringtoneId: ringtoneId.value, ringVolume: ringVolume.value, dnd: dnd.value, dndCode: dndCode.value,
       closeToTray: closeToTray.value, missedNotify: missedNotify.value, autostart: autostart.value,
       startMinimized: startMinimized.value, callWaiting: callWaiting.value, autoAnswer: autoAnswer.value, confirmHangup: confirmHangup.value,
@@ -92,6 +96,9 @@ export const useSettings = defineStore("settings", () => {
   }
   function adopt(b: BackendSettings) {
     inputDevice.value = b.inputDevice ?? "";
+    timeZone.value = b.timeZone ?? "";
+    noiseSuppression.value = b.noiseSuppression ?? true;
+    agc.value = !!b.agc;
     outputDevice.value = b.outputDevice ?? "";
     ringDevice.value = b.ringDevice ?? "";
     ringtoneId.value = b.ringtoneId || "classic";
@@ -125,7 +132,7 @@ export const useSettings = defineStore("settings", () => {
   }
   let timer: ReturnType<typeof setTimeout> | undefined;
   watch(
-    [inputDevice, outputDevice, ringDevice, ringtoneId, ringVolume, dnd, dndCode, closeToTray, missedNotify, autostart,
+    [inputDevice, outputDevice, ringDevice, ringtoneId, ringVolume, timeZone, noiseSuppression, agc, dnd, dndCode, closeToTray, missedNotify, autostart,
       startMinimized, callWaiting, autoAnswer, confirmHangup, localDtmf, popup, forwarding, network, logLevel, syncSources],
     () => {
       if (!loaded.value || !ipc.inWails || readOnly) return;
@@ -147,5 +154,5 @@ export const useSettings = defineStore("settings", () => {
     if (b) adopt(b);
   }
 
-  return { boot, resetAll, loaded, saveError, inputDevice, outputDevice, ringDevice, ringtoneId, forwarding, network, logLevel, syncSources, autoAnswer, locale, theme, dnd, dndCode, closeToTray, missedNotify, autostart, startMinimized, callWaiting, confirmHangup, localDtmf, popup, ringVolume, isRtl };
+  return { boot, resetAll, loaded, saveError, inputDevice, outputDevice, ringDevice, ringtoneId, timeZone, noiseSuppression, agc, forwarding, network, logLevel, syncSources, autoAnswer, locale, theme, dnd, dndCode, closeToTray, missedNotify, autostart, startMinimized, callWaiting, confirmHangup, localDtmf, popup, ringVolume, isRtl };
 });

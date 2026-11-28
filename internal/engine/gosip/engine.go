@@ -48,6 +48,10 @@ type Engine struct {
 	rtpMin   int
 	rtpMax   int
 	sipPort  int
+	stun     string
+	dscp     int
+	noise    bool
+	agc      bool
 	subs     map[int]chan engine.Event
 	subSeq   int
 	// RegExpiry is the REGISTER expiry in seconds (default 300).
@@ -69,7 +73,7 @@ func outboundIP(host string, port int) (string, error) {
 }
 
 func (e *Engine) Start(ctx context.Context) error {
-	ua, err := sipgo.NewUA(sipgo.WithUserAgent("softphone"))
+	ua, err := sipgo.NewUA(sipgo.WithUserAgent("Ringo"))
 	if err != nil {
 		return err
 	}

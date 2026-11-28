@@ -23,7 +23,10 @@ const settings = useSettings();
 const accounts = useAccounts();
 
 const call = computed(() => calls.incoming[0]);
-const name = computed(() => (call.value ? contacts.lookup(call.value.remote)?.name ?? t("incoming.unknown") : ""));
+// Contact name first, then the provider's CNAM, then "Unknown".
+const name = computed(() =>
+  call.value ? (contacts.lookup(call.value.remote)?.name ?? call.value.remoteName ?? t("incoming.unknown")) : "",
+);
 
 async function answer() {
   const c = call.value;
@@ -61,7 +64,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
   <div v-if="call" class="mx-auto flex h-[340px] w-[460px] flex-col gap-5 rounded-2xl border border-border-strong bg-surface p-6 shadow-window" role="alertdialog" :aria-label="t('incoming.title')">
     <div class="flex items-center justify-between text-small text-text-3">
       <span class="flex items-center gap-2 font-semibold text-accent-text"><span class="h-2 w-2 rounded-full bg-accent" />{{ t("incoming.title") }}</span>
-      <span>{{ t("incoming.toExt", { n: digits(accounts.active?.username ?? "", settings.locale) }) }}</span>
+      <span>{{ t("incoming.toExt", { n: accounts.active?.username ?? "" }) }}</span>
     </div>
     <div class="flex items-center gap-[18px]">
       <div class="relative h-[76px] w-[76px] flex-none">

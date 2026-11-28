@@ -43,7 +43,7 @@ func BuildSDP(o Offer, sessionID int64) []byte {
 	w := func(f string, a ...any) { fmt.Fprintf(&b, f+"\r\n", a...) }
 	w("v=0")
 	w("o=- %d %d IN IP4 %s", sessionID, sessionID, o.IP)
-	w("s=softphone")
+	w("s=Ringo")
 	w("c=IN IP4 %s", o.IP)
 	w("t=0 0")
 	w("m=audio %d RTP/AVP %s", o.Port, strings.Join(pts, " "))

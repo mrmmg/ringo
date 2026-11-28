@@ -5,10 +5,10 @@
 	"info": {
 		"0409": {
 			"ProductVersion": "0.1.0",
-			"CompanyName": "My Company",
-			"FileDescription": "A softphone application",
-			"LegalCopyright": "© 2026, My Company",
-			"ProductName": "My Product",
+			"CompanyName": "Ringo",
+			"FileDescription": "A lightweight SIP softphone",
+			"LegalCopyright": "© 2026 Ringo contributors",
+			"ProductName": "Ringo",
 			"Comments": "This is a comment"
 		}
 	}

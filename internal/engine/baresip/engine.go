@@ -229,4 +229,13 @@ func (e *Engine) SetAudioDevices(ctx context.Context, in, out *string) error {
 	return errors.New("baresip: SetAudioDevices not implemented")
 }
 
+// SetNAT would need netstring commands for `stun_server` and the RTP TOS value.
+// ponytail: left out because the gosip engine is the shipping one; add the
+// netstring commands when baresip is actually selectable from settings.
+func (e *Engine) SetNAT(string, int) {}
+
+// SetAudioProcessing maps to baresip's `audio.webrtc` module when that engine is
+// used; until then the flags are ignored here.
+func (e *Engine) SetAudioProcessing(bool, bool) {}
+
 var _ engine.SipEngine = (*Engine)(nil)

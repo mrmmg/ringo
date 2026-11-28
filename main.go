@@ -92,11 +92,12 @@ func main() {
 	mgr := calls.NewManager(eng, lazySink{func() eventSink { return eventSink{app: app, ringer: ringer, desktop: desktop} }})
 	go mgr.Run(context.Background())
 
+	callsvc := NewCallService(mgr, mock, accounts.Active)
 	app = application.New(application.Options{
-		Name:        "softphone",
-		Description: "SIP softphone",
+		Name:        "Ringo",
+		Description: "Ringo SIP softphone",
 		Services: []application.Service{
-			application.NewService(NewCallService(mgr, mock, accounts.Active)),
+			application.NewService(callsvc),
 			application.NewService(accounts),
 			application.NewService(settings),
 			application.NewService(NewStoreService(dir)),
@@ -107,9 +108,11 @@ func main() {
 		},
 		// A second launch focuses the running instance instead of starting another.
 		SingleInstance: &application.SingleInstanceOptions{
-			UniqueID: "com.example.softphone",
-			OnSecondInstanceLaunch: func(application.SecondInstanceData) {
+			UniqueID: "com.example.ringo",
+			OnSecondInstanceLaunch: func(d application.SecondInstanceData) {
 				desktop.ShowMain()
+				// A tel:/sip: link clicked while we are already running.
+				go dialWhenReady(accounts, callsvc, dialTarget(d.Args))
 			},
 		},
 		Assets: application.AssetOptions{
@@ -129,7 +132,7 @@ func main() {
 	mainWin := app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:   mainName,
 		Hidden: startHidden, // autostart + "start minimized": live in the tray
-		Title:  "Softphone",
+		Title:  "Ringo",
 		// Window sized to the golden ratio (1000 / 618 ≈ 1.618).
 		Width:     1040,
 		Height:    680,
@@ -152,6 +155,8 @@ func main() {
 		log.Printf("autostart: %v", err)
 	}
 	desktop.Refresh()
+	// Click-to-dial: the OS starts us with the link when no instance is running.
+	go dialWhenReady(accounts, callsvc, dialTarget(os.Args[1:]))
 
 	// Run the application. This blocks until the application has been exited.
 	err = app.Run()
@@ -168,6 +173,23 @@ func main() {
 	}
 }
 
+// dialWhenReady places a click-to-dial call once the active account is
+// registered: the OS can start us with the link before SIP is up.
+func dialWhenReady(accts *AccountService, svc *CallService, target string) {
+	if target == "" {
+		return
+	}
+	for i := 0; i < 50; i++ {
+		if id := accts.Active(); id != "" && accts.Statuses()[id].State == "ok" {
+			break
+		}
+		time.Sleep(200 * time.Millisecond)
+	}
+	if _, err := svc.Dial(target); err != nil {
+		slog.Warn("click-to-dial failed", "target", target, "err", err)
+	}
+}
+
 // lazySink resolves the app after it is constructed (the manager is built first).
 type lazySink struct{ get func() eventSink }
 
@@ -181,6 +203,8 @@ func applySettings(gs *gosip.Engine, c Settings) {
 	}
 	gs.SetForwarding(c.Forwarding.Mode, c.Forwarding.Target, c.Forwarding.Seconds)
 	gs.SetNetwork(c.Network.SipPort, c.Network.RtpMin, c.Network.RtpMax)
+	gs.SetNAT(c.Network.Stun, c.Network.Dscp)
+	gs.SetAudioProcessing(c.NoiseSuppression, c.Agc)
 	gs.SetBehavior(c.Dnd, c.DndCode, c.CallWaiting, c.AutoAnswer)
 	in, out := c.InputDevice, c.OutputDevice
 	_ = gs.SetAudioDevices(context.Background(), &in, &out)

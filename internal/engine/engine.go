@@ -38,9 +38,12 @@ type Event struct {
 	Account AccountID
 	Call    CallID
 	Remote  string
-	Code    int
-	Reason  string
-	Digit   rune
+	// RemoteName is the caller name the provider or PBX put in the INVITE
+	// (P-Asserted-Identity, else the From display name). Empty when absent.
+	RemoteName string
+	Code       int
+	Reason     string
+	Digit      rune
 }
 
 type SipEngine interface {
@@ -57,5 +60,10 @@ type SipEngine interface {
 	SendDTMF(ctx context.Context, id CallID, digit rune) error
 	TransferBlind(ctx context.Context, id CallID, target string) error
 	SetAudioDevices(ctx context.Context, input, output *string) error
+	// SetNAT configures the STUN server (host[:port], empty = off) and the DSCP
+	// value stamped on outgoing media (0 = off).
+	SetNAT(stun string, dscp int)
+	// SetAudioProcessing toggles the microphone-side DSP chain.
+	SetAudioProcessing(noise, agc bool)
 	Subscribe() (events <-chan Event, cancel func())
 }

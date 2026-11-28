@@ -93,6 +93,9 @@ export interface SyncSource {
 }
 export interface BackendSettings {
   inputDevice: string;
+  timeZone: string;
+  noiseSuppression: boolean;
+  agc: boolean;
   outputDevice: string;
   ringDevice: string;
   ringtoneId: string;

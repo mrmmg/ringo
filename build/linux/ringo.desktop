@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=softphone
-Exec=softphone
-Icon=softphone
+Name=ringo
+Exec=ringo
+Icon=ringo
 Categories=Development;
 Terminal=false
 Keywords=wails

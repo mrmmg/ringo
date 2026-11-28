@@ -35,16 +35,18 @@ const (
 var ErrNoCall = errors.New("no such call")
 
 type Call struct {
-	ID         engine.CallID    `json:"id"`
-	Account    engine.AccountID `json:"account"`
-	Direction  string           `json:"direction"`
-	Remote     string           `json:"remote"`
-	State      State            `json:"state"`
-	Muted      bool             `json:"muted"`
-	StartedAt  time.Time        `json:"startedAt"`
-	AnsweredAt *time.Time       `json:"answeredAt,omitempty"`
-	Result     Result           `json:"result,omitempty"`
-	EndCode    int              `json:"endCode,omitempty"`
+	ID        engine.CallID    `json:"id"`
+	Account   engine.AccountID `json:"account"`
+	Direction string           `json:"direction"`
+	Remote    string           `json:"remote"`
+	// RemoteName is the caller name supplied by the provider/PBX (empty if none).
+	RemoteName string     `json:"remoteName,omitempty"`
+	State      State      `json:"state"`
+	Muted      bool       `json:"muted"`
+	StartedAt  time.Time  `json:"startedAt"`
+	AnsweredAt *time.Time `json:"answeredAt,omitempty"`
+	Result     Result     `json:"result,omitempty"`
+	EndCode    int        `json:"endCode,omitempty"`
 }
 
 // Sink receives state changes (the Wails layer turns them into events).
@@ -94,7 +96,7 @@ func (m *Manager) Handle(e engine.Event) {
 	var ended []Call
 	switch e.Kind {
 	case engine.EvCallIncoming:
-		c := &Call{ID: e.Call, Account: e.Account, Direction: "in", Remote: e.Remote, State: RingingIn, StartedAt: time.Now()}
+		c := &Call{ID: e.Call, Account: e.Account, Direction: "in", Remote: e.Remote, RemoteName: e.RemoteName, State: RingingIn, StartedAt: time.Now()}
 		m.add(c)
 		notify = append(notify, m.snapshot(c))
 	case engine.EvCallRinging:
@@ -127,12 +129,12 @@ func (m *Manager) Handle(e engine.Event) {
 			notify = append(notify, m.snapshot(c))
 		}
 	case engine.EvCallRejected:
-		ended = append(ended, Call{ID: e.Call, Account: e.Account, Direction: "in", Remote: e.Remote,
+		ended = append(ended, Call{ID: e.Call, Account: e.Account, Direction: "in", Remote: e.Remote, RemoteName: e.RemoteName,
 			State: Ended, StartedAt: time.Now(), Result: ResultRejected, EndCode: e.Code})
 	case engine.EvCallForwarded:
 		// Forwarded before ringing: record it without ever showing a ringing call.
 		now := time.Now()
-		ended = append(ended, Call{ID: e.Call, Account: e.Account, Direction: "in", Remote: e.Remote,
+		ended = append(ended, Call{ID: e.Call, Account: e.Account, Direction: "in", Remote: e.Remote, RemoteName: e.RemoteName,
 			State: Ended, StartedAt: now, Result: ResultForwarded, EndCode: 302})
 	case engine.EvCallClosed:
 		if c := m.calls[e.Call]; c != nil {

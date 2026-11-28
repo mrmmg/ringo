@@ -33,6 +33,38 @@ func TestNormalizeClamps(t *testing.T) {
 	}
 }
 
+// An unknown zone must not break every date in the UI: fall back to the OS.
+func TestTimeZoneValidation(t *testing.T) {
+	d := t.TempDir()
+	s := NewSettingsService(d, nil, nil)
+	got, err := s.Save(Settings{TimeZone: "Asia/Tehran", Network: Network{RtpMin: 10000, RtpMax: 20000}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.TimeZone != "Asia/Tehran" {
+		t.Fatalf("valid zone dropped: %q", got.TimeZone)
+	}
+	got, err = s.Save(Settings{TimeZone: "Mars/Olympus", Network: Network{RtpMin: 10000, RtpMax: 20000}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.TimeZone != "" {
+		t.Fatalf("invalid zone kept: %q", got.TimeZone)
+	}
+}
+
+func TestDSCPClamped(t *testing.T) {
+	d := t.TempDir()
+	s := NewSettingsService(d, nil, nil)
+	got, err := s.Save(Settings{Network: Network{RtpMin: 10000, RtpMax: 20000, Dscp: 200}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Network.Dscp != 63 {
+		t.Fatalf("dscp = %d", got.Network.Dscp)
+	}
+}
+
 func TestSyncSecretKeptAndHidden(t *testing.T) {
 	d := t.TempDir()
 	s := NewSettingsService(d, nil, nil)

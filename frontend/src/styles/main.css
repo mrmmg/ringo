@@ -71,9 +71,14 @@ body {
   font-size: var(--fs-body);
 }
 button { font-family: inherit; cursor: pointer; }
-button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+/* Base, not unlayered: components that draw the ring on a wrapper must be able
+   to turn it off on the input itself (see SearchField). Unlayered rules beat
+   every Tailwind utility regardless of specificity. */
+@layer base {
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .ring-pulse { animation: none !important; }

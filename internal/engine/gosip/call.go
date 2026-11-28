@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -36,11 +37,12 @@ type dialog interface {
 }
 
 type call struct {
-	id       string
-	acc      engine.AccountID
-	cfg      engine.AccountConfig
-	incoming bool
-	remote   string
+	id         string
+	acc        engine.AccountID
+	cfg        engine.AccountConfig
+	incoming   bool
+	remote     string
+	remoteName string
 
 	dc *sipgo.DialogClientSession
 	ds *sipgo.DialogServerSession
@@ -109,11 +111,8 @@ func (e *Engine) accountFor(id engine.AccountID) (*account, error) {
 	return a, nil
 }
 
-func (e *Engine) localOffer(rtpPort int, dir media.Direction) media.Offer {
-	e.mu.Lock()
-	ip := e.localIP
-	e.mu.Unlock()
-	return media.Offer{IP: ip, Port: rtpPort, Payloads: supported, DTMFPT: 101, Direction: dir}
+func (e *Engine) localOffer(ip string, port int, dir media.Direction) media.Offer {
+	return media.Offer{IP: ip, Port: port, Payloads: supported, DTMFPT: 101, Direction: dir}
 }
 
 // startMedia wires RTP to the audio devices once both SDPs are known.
@@ -124,8 +123,11 @@ func (e *Engine) startMedia(c *call) error {
 	}
 	codec, _ := media.ByPT(pt)
 	e.mu.Lock()
-	au, in, out, muted := e.audio, e.devIn, e.devOut, e.muted
+	au, in, out, muted, noise, agc := e.audio, e.devIn, e.devOut, e.muted, e.noise, e.agc
 	e.mu.Unlock()
+	if noise || agc {
+		c.rtp.SetProcessor(media.NewProcessor(media.ProcessorConfig{Noise: noise, AGC: agc}))
+	}
 	var src media.PCMSource
 	var sink media.PCMSink
 	if au != nil {
@@ -140,6 +142,33 @@ func (e *Engine) startMedia(c *call) error {
 	}
 	c.rtp.Start(&net.UDPAddr{IP: net.ParseIP(c.offer.IP), Port: c.offer.Port}, codec, c.offer.DTMFPT, src, sink)
 	return nil
+}
+
+// callerName is the name the provider attached to the caller, if any. Trunks put
+// the trusted CNAM in P-Asserted-Identity; a plain PBX often fills in From.
+func callerName(req *sip.Request) string {
+	if h := req.GetHeader("P-Asserted-Identity"); h != nil {
+		if n := nameOf(h.Value()); n != "" {
+			return n
+		}
+	}
+	if f := req.From(); f != nil {
+		return strings.TrimSpace(f.DisplayName)
+	}
+	return ""
+}
+
+// nameOf pulls the display name out of an address header value: `"Ali" <sip:…>`.
+// A bare URI has no name, so refuse anything that still looks like an address.
+func nameOf(v string) string {
+	if i := strings.IndexByte(v, '<'); i >= 0 {
+		v = v[:i]
+	}
+	v = strings.Trim(strings.TrimSpace(v), `"`)
+	if v == "" || strings.Contains(v, "@") || strings.HasPrefix(strings.ToLower(v), "sip:") {
+		return ""
+	}
+	return v
 }
 
 func sipURI(user, host string, port int) (sip.Uri, error) {
@@ -181,7 +210,9 @@ func (e *Engine) Dial(ctx context.Context, id engine.AccountID, target string) (
 		rs.Close()
 		return "", err
 	}
-	local := e.localOffer(rs.LocalPort(), media.SendRecv)
+	e.mark(rs)
+	pip, pport := e.publicAddr(rs, ip)
+	local := e.localOffer(pip, pport, media.SendRecv)
 	req := sip.NewRequest(sip.INVITE, recipient)
 	req.AppendHeader(sip.NewHeader("Content-Type", "application/sdp"))
 	req.SetBody(media.BuildSDP(local, time.Now().UnixNano()/1e6))
@@ -306,7 +337,7 @@ func (e *Engine) onInvite(req *sip.Request, tx sip.ServerTransaction) {
 		if f := req.From(); f != nil {
 			from = f.Address.User
 		}
-		e.emit(engine.Event{Kind: engine.EvCallRejected, Call: engine.CallID(req.CallID().Value()), Remote: from, Code: code})
+		e.emit(engine.Event{Kind: engine.EvCallRejected, Call: engine.CallID(req.CallID().Value()), Remote: from, RemoteName: callerName(req), Code: code})
 		return
 	}
 	e.mu.Lock()
@@ -348,11 +379,15 @@ func (e *Engine) onInvite(req *sip.Request, tx sip.ServerTransaction) {
 	if f := req.From(); f != nil {
 		remote = f.Address.User
 	}
-	c := &call{id: req.CallID().Value(), acc: acc.cfg.ID, cfg: acc.cfg, incoming: true, remote: remote, ds: ds, rtp: rs, offer: offer}
+	c := &call{id: req.CallID().Value(), acc: acc.cfg.ID, cfg: acc.cfg, incoming: true, remote: remote, remoteName: callerName(req), ds: ds, rtp: rs, offer: offer}
 	if ct := req.Contact(); ct != nil {
 		c.target = ct.Address
 	}
-	c.local = e.localOffer(rs.LocalPort(), media.SendRecv)
+	e.mark(rs)
+	e.mu.Lock()
+	lip := e.localIP
+	e.mu.Unlock()
+	c.local = e.localOffer(lip, rs.LocalPort(), media.SendRecv)
 	e.mu.Lock()
 	e.calls[c.id] = c
 	e.mu.Unlock()
@@ -367,7 +402,7 @@ func (e *Engine) onInvite(req *sip.Request, tx sip.ServerTransaction) {
 		return
 	}
 	_ = ds.Respond(180, "Ringing", nil)
-	e.emit(engine.Event{Kind: engine.EvCallIncoming, Account: c.acc, Call: engine.CallID(c.id), Remote: remote})
+	e.emit(engine.Event{Kind: engine.EvCallIncoming, Account: c.acc, Call: engine.CallID(c.id), Remote: remote, RemoteName: c.remoteName})
 	if target != "" && mode == fwdNoAnswer {
 		go func() {
 			select {
@@ -452,6 +487,12 @@ func (e *Engine) Answer(ctx context.Context, id engine.CallID) error {
 		_ = c.ds.Respond(488, "Not Acceptable Here", nil)
 		return err
 	}
+	// Resolve the address we advertise before the SDP leaves the app: behind NAT
+	// the local one is unroutable. No-op when no STUN server is configured.
+	e.mu.Lock()
+	lip := e.localIP
+	e.mu.Unlock()
+	c.local.IP, c.local.Port = e.publicAddr(c.rtp, lip)
 	if err := c.ds.RespondSDP(media.BuildSDP(c.local, time.Now().UnixNano()/1e6)); err != nil {
 		return err
 	}

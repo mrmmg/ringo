@@ -10,6 +10,9 @@ import SettingsRow from "@/components/base/SettingsRow.vue";
 import StatusBanner from "@/components/base/StatusBanner.vue";
 
 const { t } = useI18n();
+// Required by the Flaticon free licence wherever the icon ships.
+const iconCreditUrl = "https://www.flaticon.com/free-icons/telephone";
+const iconCredit = "Telephone icons created by lakonicon - Flaticon";
 const s = useSettings();
 const about = ref<AboutInfo | null>(null);
 const note = ref("");
@@ -68,5 +71,8 @@ const reset = () =>
     <SettingsRow :label="t('settings.advanced.version')"><span dir="ltr">{{ about.version }}</span></SettingsRow>
     <SettingsRow :label="t('settings.advanced.runtime')"><span dir="ltr">{{ about.go }} · {{ about.os }}</span></SettingsRow>
     <SettingsRow v-for="l in about.libraries" :key="l" :label="t('settings.advanced.libraries')"><span dir="ltr">{{ l }}</span></SettingsRow>
+    <SettingsRow :label="t('settings.advanced.attribution')">
+      <a :href="iconCreditUrl" target="_blank" rel="noreferrer noopener" class="text-accent-text underline" dir="ltr">{{ iconCredit }}</a>
+    </SettingsRow>
   </SettingsGroup>
 </template>

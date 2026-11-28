@@ -34,14 +34,14 @@ const filtered = computed(() =>
     const s = q.value.trim().toLowerCase();
     if (!s) return true;
     const n = normalizeNumber(s);
-    return nameFor(e.remote).toLowerCase().includes(s) || (n !== "" && e.remote.includes(n));
+    return nameFor(e.remote, e.remoteName).toLowerCase().includes(s) || (n !== "" && e.remote.includes(n));
   }),
 );
 const count = (f: typeof filter.value) =>
   digits(history.items.filter((e) => (f === "all" ? true : f === "missed" ? e.result === "missed" : e.direction === f)).length, settings.locale);
 
-const today = computed(() => filtered.value.filter((e) => sameDay(new Date(e.startedAt), new Date())));
-const earlier = computed(() => filtered.value.filter((e) => !sameDay(new Date(e.startedAt), new Date())));
+const today = computed(() => filtered.value.filter((e) => sameDay(new Date(e.startedAt), new Date(), settings.timeZone)));
+const earlier = computed(() => filtered.value.filter((e) => !sameDay(new Date(e.startedAt), new Date(), settings.timeZone)));
 const selected = computed(() => history.items.find((e) => e.id === selectedId.value));
 const forSelected = computed(() => (selected.value ? history.items.filter((e) => e.remote === selected.value!.remote) : []));
 const avg = computed(() => {
@@ -51,7 +51,7 @@ const avg = computed(() => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 });
 
-const time = (e: HistoryEntry) => formatTime(new Date(e.startedAt), settings.locale);
+const time = (e: HistoryEntry) => formatTime(new Date(e.startedAt), settings.locale, settings.timeZone);
 async function dial(n: string) {
   if (await calls.placeCall(n)) router.push("/call");
 }
@@ -78,7 +78,7 @@ async function dial(n: string) {
               <CallRow
                 v-for="e in list"
                 :key="e.id"
-                :name="nameFor(e.remote)"
+                :name="nameFor(e.remote, e.remoteName)"
                 :number="e.remote"
                 :direction="e.direction"
                 :missed="e.result === 'missed'"
@@ -97,9 +97,9 @@ async function dial(n: string) {
     <aside class="mb-6 flex w-[330px] flex-none flex-col items-center gap-3.5 rounded-xl border border-border bg-surface p-6">
       <p v-if="!selected" class="my-auto text-small text-text-3">{{ t("recents.select") }}</p>
       <template v-else>
-        <Avatar :name="nameFor(selected.remote)" :size="72" />
+        <Avatar :name="nameFor(selected.remote, selected.remoteName)" :size="72" />
         <div class="text-center">
-          <div class="text-title font-bold">{{ nameFor(selected.remote) }}</div>
+          <div class="text-title font-bold">{{ nameFor(selected.remote, selected.remoteName) }}</div>
           <div dir="ltr" class="mt-1 text-small text-text-3">{{ digits(selected.remote, settings.locale) }}</div>
         </div>
         <div class="flex w-full gap-2.5">

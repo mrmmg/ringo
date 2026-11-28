@@ -4,6 +4,19 @@ import type { Contact, NumberKind } from "@/stores/contacts";
 export const MAX_BYTES = 5 * 1024 * 1024;
 export const MAX_ROWS = 50000;
 
+/**
+ * The exact shape this importer accepts, offered as a downloadable file.
+ * Header names are matched case-insensitively; `name` is required. The BOM is
+ * what makes Excel open it as UTF-8 instead of mojibake.
+ */
+export const SAMPLE_CSV =
+  "\uFEFFname,extension,mobile,office,email,notes\n" +
+  "Ali Rezaei,101,+989121234567,02188776655,ali@example.com,Support line\n" +
+  "Sara Ahmadi,102,+989351234567,,sara@example.com,\n";
+
+/** File name used for the downloaded sample. */
+export const SAMPLE_CSV_NAME = "contacts-sample.csv";
+
 export class CsvError extends Error {
   constructor(public code: "tooBig" | "noHeader" | "tooManyRows") {
     super(code);

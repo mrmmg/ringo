@@ -20,10 +20,10 @@ Unicode true
 ## The following information is taken from the wails_tools.nsh file, but they can be overwritten here.
 ####
 ## !define INFO_PROJECTNAME    "my-project" # Default "softphone"
-## !define INFO_COMPANYNAME    "My Company" # Default "My Company"
+## !define INFO_COMPANYNAME    "Ringo contributors" # Default "Ringo contributors"
 ## !define INFO_PRODUCTNAME    "My Product Name" # Default "My Product"
 ## !define INFO_PRODUCTVERSION "1.0.0"     # Default "0.1.0"
-## !define INFO_COPYRIGHT      "(c) Now, My Company" # Default "© 2026, My Company"
+## !define INFO_COPYRIGHT      "(c) Now, Ringo contributors" # Default "© 2026 Ringo contributors"
 ###
 ## !define PRODUCT_EXECUTABLE  "Application.exe"      # Default "${INFO_PROJECTNAME}.exe"
 ## !define UNINST_KEY_NAME     "UninstKeyInRegistry"  # Default "${INFO_COMPANYNAME}${INFO_PRODUCTNAME}"
@@ -84,6 +84,13 @@ Function .onInit
    !insertmacro wails.checkArchitecture
 FunctionEnd
 
+; $0 = scheme, $1 = the open command. Claims a URL protocol for this app.
+Function RegisterDialProtocol
+    WriteRegStr SHCTX "Software\Classes\$0" "" "URL:$0 protocol"
+    WriteRegStr SHCTX "Software\Classes\$0" "URL Protocol" ""
+    WriteRegStr SHCTX "Software\Classes\$0\shell\open\command" "" "$1"
+FunctionEnd
+
 Section
     !insertmacro wails.setShellContext
 
@@ -98,7 +105,32 @@ Section
 
     !insertmacro wails.associateFiles
     !insertmacro wails.associateCustomProtocols
-    
+
+    ; Click-to-dial: claim ringo://, tel: and sip: so a browser link opens
+    ; this app. An existing tel:/sip: handler (another phone app) is remembered
+    ; and restored by the uninstaller instead of being thrown away.
+    ReadRegStr $0 SHCTX "Software\Classes\tel\shell\open\command" ""
+    StrCmp $0 "" tel_free
+        WriteRegStr SHCTX "Software\${INFO_PROJECTNAME}" "telBackup" "$0"
+        Goto tel_set
+    tel_free:
+        DeleteRegValue SHCTX "Software\${INFO_PROJECTNAME}" "telBackup"
+    tel_set:
+    ReadRegStr $0 SHCTX "Software\Classes\sip\shell\open\command" ""
+    StrCmp $0 "" sip_free
+        WriteRegStr SHCTX "Software\${INFO_PROJECTNAME}" "sipBackup" "$0"
+        Goto sip_set
+    sip_free:
+        DeleteRegValue SHCTX "Software\${INFO_PROJECTNAME}" "sipBackup"
+    sip_set:
+    StrCpy $1 '"$INSTDIR\${PRODUCT_EXECUTABLE}" "%1"'
+    StrCpy $0 "tel"
+    Call RegisterDialProtocol
+    StrCpy $0 "sip"
+    Call RegisterDialProtocol
+    StrCpy $0 "ringo"
+    Call RegisterDialProtocol
+
     !insertmacro wails.writeUninstaller
 SectionEnd
 
@@ -114,6 +146,24 @@ Section "uninstall"
 
     !insertmacro wails.unassociateFiles
     !insertmacro wails.unassociateCustomProtocols
+
+    ; Give tel:/sip: back to whatever owned them before, then drop ours.
+    ReadRegStr $0 SHCTX "Software\${INFO_PROJECTNAME}" "telBackup"
+    StrCmp $0 "" tel_drop
+        WriteRegStr SHCTX "Software\Classes\tel\shell\open\command" "" "$0"
+        Goto tel_done
+    tel_drop:
+        DeleteRegKey SHCTX "Software\Classes\tel"
+    tel_done:
+    ReadRegStr $0 SHCTX "Software\${INFO_PROJECTNAME}" "sipBackup"
+    StrCmp $0 "" sip_drop
+        WriteRegStr SHCTX "Software\Classes\sip\shell\open\command" "" "$0"
+        Goto sip_done
+    sip_drop:
+        DeleteRegKey SHCTX "Software\Classes\sip"
+    sip_done:
+    DeleteRegKey SHCTX "Software\Classes\ringo"
+    DeleteRegKey SHCTX "Software\${INFO_PROJECTNAME}"
 
     !insertmacro wails.deleteUninstaller
 SectionEnd

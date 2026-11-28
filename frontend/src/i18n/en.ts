@@ -1,10 +1,11 @@
 import type { Messages } from "./index";
 
 const en: Messages = {
-  app: { name: "Softphone" },
+  app: { name: "Ringo" },
   nav: { call: "Call", home: "Home", recents: "Recents", contacts: "Contacts", settings: "Settings" },
   status: { registered: "Connected", registering: "Connecting", failed: "Failed", disabled: "Disabled", noAccount: "No account" },
   ext: "Ext {n}",
+  accounts: { switch: "Switch account", manage: "Manage accounts" },
   dnd: "Do not disturb",
   home: {
     placeholder: "Type a name or number and press Enter to call",
@@ -154,7 +155,7 @@ const en: Messages = {
       noDevices: "No audio devices found.",
       levelResult: "Peak level: {n}%",
       quiet: "Almost no sound was picked up. Check the microphone.",
-      dspNote: "Echo cancellation, noise suppression and gain control are not available yet. Use headphones to avoid echo.",
+      dspNote: "Noise suppression and gain control clean your microphone before the call is encoded. Echo cancellation is not available yet — use headphones to avoid echo.",
       testing: "Listening…",
     },
     ringtones: {
@@ -185,6 +186,11 @@ const en: Messages = {
       localDtmf: "Play keypad tones",
       missedNotify: "Missed call notifications",
       popup: "Incoming call popup",
+      timeZone: "Time zone",
+      systemZone: "System ({zone})",
+      timeZoneSearch: "Search a time zone",
+      timeZoneHint: "Dates and times in Recents and Accounts use this zone.",
+      pickZone: "Choose a time zone",
     },
     forwarding: {
       note: "Call forwarding works only while the app is running.",
@@ -208,7 +214,8 @@ const en: Messages = {
       to: "To",
       restart: "Applies after restarting the app.",
       nextCall: "Applies to the next call.",
-      notApplied: "Saved, but not used by the engine yet.",
+      stunHint: "Needed when the PBX is outside your network. Leave empty for a PBX on the LAN or VPN.",
+      dscpHint: "Priority marking for voice packets: 46 = EF. 0 disables marking.",
       invalidRange: "Enter a valid range (1024 to 65535, start below end).",
     },
     sync: {
@@ -256,6 +263,7 @@ const en: Messages = {
       version: "Version",
       runtime: "Runtime",
       libraries: "Libraries",
+      attribution: "Icon credit",
     },
     shortcuts: { focus: "Focus command field", dial: "Place call", answer: "Answer call", decline: "Decline or ignore", mute: "Mute" },
   },
@@ -270,6 +278,8 @@ const en: Messages = {
     summary: "{added} added, {skipped} skipped, {invalid} invalid",
     tooBig: "The file is larger than 5 MB.",
     noHeader: "Header row not found.",
+    download: "Download a sample CSV",
+    hint: "Columns: name (required), extension, mobile, office, email, notes — separator , ; or tab. Rows whose numbers already exist are skipped.",
   },
   banner: {
     regFailed: "Registration failed",
@@ -282,7 +292,7 @@ const en: Messages = {
     mock: "Demo mode: the real SIP engine is not connected yet.",
   },
   empty: { noAccount: "No account configured", noAccountBody: "Add a SIP account to get started.", addAccount: "Add your first account" },
-  common: { close: "Close", back: "Back", yes: "Yes", no: "No", retry: "Retry", loading: "Loading…", ctrlK: "Ctrl K", seconds: "s" },
+  common: { close: "Close", back: "Back", yes: "Yes", no: "No", retry: "Retry", loading: "Loading…", ctrlK: "Ctrl K", seconds: "s", noMatch: "No match" },
   unit: { today: "Today" },
 };
 

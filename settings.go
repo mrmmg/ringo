@@ -45,31 +45,39 @@ type SyncSource struct {
 }
 
 type Settings struct {
-	InputDevice    string       `json:"inputDevice"`
-	OutputDevice   string       `json:"outputDevice"`
-	RingDevice     string       `json:"ringDevice"`
-	RingtoneID     string       `json:"ringtoneId"`
-	RingVolume     int          `json:"ringVolume"`
-	Dnd            bool         `json:"dnd"`
-	DndCode        int          `json:"dndCode"`
-	CloseToTray    bool         `json:"closeToTray"`
-	MissedNotify   bool         `json:"missedNotify"`
-	Autostart      bool         `json:"autostart"`
-	StartMinimized bool         `json:"startMinimized"`
-	CallWaiting    bool         `json:"callWaiting"`
-	AutoAnswer     int          `json:"autoAnswer"` // seconds, 0 = off
-	ConfirmHangup  bool         `json:"confirmHangup"`
-	LocalDtmf      bool         `json:"localDtmf"`
-	Popup          bool         `json:"popup"`
-	Forwarding     Forwarding   `json:"forwarding"`
-	Network        Network      `json:"network"`
-	LogLevel       string       `json:"logLevel"`
-	SyncSources    []SyncSource `json:"syncSources"`
+	InputDevice string `json:"inputDevice"`
+	// TimeZone is an IANA zone (e.g. Asia/Tehran) used to render every date and
+	// time; empty follows the OS.
+	TimeZone         string       `json:"timeZone"`
+	NoiseSuppression bool         `json:"noiseSuppression"`
+	Agc              bool         `json:"agc"`
+	OutputDevice     string       `json:"outputDevice"`
+	RingDevice       string       `json:"ringDevice"`
+	RingtoneID       string       `json:"ringtoneId"`
+	RingVolume       int          `json:"ringVolume"`
+	Dnd              bool         `json:"dnd"`
+	DndCode          int          `json:"dndCode"`
+	CloseToTray      bool         `json:"closeToTray"`
+	MissedNotify     bool         `json:"missedNotify"`
+	Autostart        bool         `json:"autostart"`
+	StartMinimized   bool         `json:"startMinimized"`
+	CallWaiting      bool         `json:"callWaiting"`
+	AutoAnswer       int          `json:"autoAnswer"` // seconds, 0 = off
+	ConfirmHangup    bool         `json:"confirmHangup"`
+	LocalDtmf        bool         `json:"localDtmf"`
+	Popup            bool         `json:"popup"`
+	Forwarding       Forwarding   `json:"forwarding"`
+	Network          Network      `json:"network"`
+	LogLevel         string       `json:"logLevel"`
+	SyncSources      []SyncSource `json:"syncSources"`
 }
 
 func defaultSettings() Settings {
 	return Settings{
-		RingtoneID: "classic", RingVolume: 80, DndCode: 486,
+		// Noise suppression is on by default: the gate is conservative and a
+		// noisy uplink is the most common complaint. AGC stays off (it pumps).
+		NoiseSuppression: true,
+		RingtoneID:       "classic", RingVolume: 80, DndCode: 486,
 		CloseToTray: true, MissedNotify: true, CallWaiting: true, LocalDtmf: true, Popup: true,
 		Forwarding: Forwarding{Mode: "off", Seconds: 20},
 		Network:    Network{RtpMin: 10000, RtpMax: 20000, Keepalive: 25},
@@ -116,6 +124,7 @@ func (s *SettingsService) normalize() {
 	c.AutoAnswer = clamp(c.AutoAnswer, 0, 30)
 	c.Network.SipPort = clamp(c.Network.SipPort, 0, 65535)
 	c.Network.Keepalive = clamp(c.Network.Keepalive, 0, 300)
+	c.Network.Dscp = clamp(c.Network.Dscp, 0, 63)
 	switch c.LogLevel {
 	case "debug", "info", "warn", "error":
 	default:
@@ -123,6 +132,11 @@ func (s *SettingsService) normalize() {
 	}
 	if c.SyncSources == nil {
 		c.SyncSources = []SyncSource{}
+	}
+	if c.TimeZone != "" {
+		if _, err := time.LoadLocation(c.TimeZone); err != nil {
+			c.TimeZone = "" // unknown zone: fall back to the OS rather than break every date
+		}
 	}
 }
 
@@ -217,10 +231,18 @@ type AboutInfo struct {
 	Go        string   `json:"go"`
 	OS        string   `json:"os"`
 	Libraries []string `json:"libraries"`
+	// Attribution is shown in the UI (and exported with diagnostics): the Flaticon
+	// licence requires the credit to be visible wherever the icon ships.
+	Attribution string `json:"attribution"`
 }
 
 func (s *SettingsService) About() AboutInfo {
-	a := AboutInfo{Version: "0.1.0", Go: runtime.Version(), OS: runtime.GOOS + "/" + runtime.GOARCH}
+	a := AboutInfo{
+		Version:     "0.1.0",
+		Go:          runtime.Version(),
+		OS:          runtime.GOOS + "/" + runtime.GOARCH,
+		Attribution: "Telephone icons created by lakonicon - Flaticon (https://www.flaticon.com/free-icons/telephone)",
+	}
 	if bi, ok := debug.ReadBuildInfo(); ok {
 		for _, d := range bi.Deps {
 			switch d.Path {

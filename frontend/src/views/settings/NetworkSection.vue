@@ -16,6 +16,7 @@ const rtpMin = num(() => s.network.rtpMin, (n) => (s.network.rtpMin = n));
 const rtpMax = num(() => s.network.rtpMax, (n) => (s.network.rtpMax = n));
 const keepalive = num(() => s.network.keepalive, (n) => (s.network.keepalive = Math.min(300, n)));
 const stun = computed({ get: () => s.network.stun, set: (v: string | number) => (s.network.stun = String(v).trim()) });
+const dscp = num(() => s.network.dscp, (n) => (s.network.dscp = Math.min(63, n)));
 const rangeBad = computed(() => s.network.rtpMin < 1024 || s.network.rtpMax > 65535 || s.network.rtpMax <= s.network.rtpMin);
 </script>
 
@@ -31,8 +32,14 @@ const rangeBad = computed(() => s.network.rtpMin < 1024 || s.network.rtpMax > 65
       <TextField v-model="keepalive" :label="t('settings.network.keepalive')" type="number" ltr />
     </div>
   </SettingsGroup>
-  <StatusBanner kind="ok" :title="`${t('settings.network.stun')}, DSCP: ${t('settings.network.notApplied')}`" />
   <SettingsGroup :title="t('settings.network.stun')">
-    <div class="py-3"><TextField v-model="stun" :label="t('settings.network.stun')" ltr placeholder="stun.example.com:3478" /></div>
+    <div class="py-3">
+      <TextField v-model="stun" :label="t('settings.network.stun')" ltr placeholder="stun.example.com:3478" />
+      <p class="mt-1.5 text-caption text-text-3">{{ t("settings.network.stunHint") }}</p>
+    </div>
+    <div class="py-3">
+      <TextField v-model="dscp" :label="t('settings.network.dscp')" type="number" ltr />
+      <p class="mt-1.5 text-caption text-text-3">{{ t("settings.network.dscpHint") }}</p>
+    </div>
   </SettingsGroup>
 </template>

@@ -19,12 +19,16 @@ const (
 type PCMSource interface{ ReadFrame() []int16 }
 type PCMSink interface{ WriteFrame([]int16) }
 
+// FrameProcessor cleans outgoing microphone frames in place (see Processor).
+type FrameProcessor interface{ Process([]int16) }
+
 // Session is one RTP media stream for a call.
 type Session struct {
 	conn   *net.UDPConn
 	remote *net.UDPAddr
 	codec  Codec
 	dtmfPT uint8
+	proc   FrameProcessor
 
 	mu     sync.Mutex
 	src    PCMSource
@@ -58,6 +62,13 @@ func Listen(minPort, maxPort int) (*Session, error) {
 }
 
 func (s *Session) LocalPort() int { return s.conn.LocalAddr().(*net.UDPAddr).Port }
+
+// Conn exposes the socket so callers can mark DSCP or ask a STUN server for the
+// public mapping of this exact port before media starts.
+func (s *Session) Conn() *net.UDPConn { return s.conn }
+
+// SetProcessor installs the microphone DSP chain (nil disables it).
+func (s *Session) SetProcessor(p FrameProcessor) { s.mu.Lock(); s.proc = p; s.mu.Unlock() }
 
 // Start begins sending and receiving. Source/sink may be nil (silence/discard).
 func (s *Session) Start(remote *net.UDPAddr, c Codec, dtmfPT uint8, src PCMSource, sink PCMSink) {
@@ -100,16 +111,20 @@ func (s *Session) sendLoop() {
 		case <-t.C:
 		}
 		s.mu.Lock()
-		held, muted, src, c := s.held, s.muted, s.src, s.codec
+		held, muted, src, c, proc := s.held, s.muted, s.src, s.codec, s.proc
 		s.mu.Unlock()
 		if held {
 			continue
 		}
 		pcm := make([]int16, FrameSamples)
 		if src != nil && !muted {
+			// Copy: the ring buffer must not be filtered in place, it is reused.
 			if f := src.ReadFrame(); len(f) == FrameSamples {
-				pcm = f
+				copy(pcm, f)
 			}
+		}
+		if proc != nil {
+			proc.Process(pcm)
 		}
 		s.mu.Lock()
 		p := &rtp.Packet{Header: rtp.Header{Version: 2, PayloadType: c.PT, SequenceNumber: s.seq,

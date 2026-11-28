@@ -3,7 +3,7 @@ import { computed, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useSettings } from "@/stores/settings";
 import { useSync } from "@/stores/sync";
-import { digits } from "@/lib/format";
+import { digits, formatDate, formatTime } from "@/lib/format";
 import BaseButton from "@/components/base/BaseButton.vue";
 import SelectField from "@/components/base/SelectField.vue";
 import SettingsGroup from "@/components/base/SettingsGroup.vue";
@@ -55,7 +55,9 @@ function remove(id: string) {
   s.syncSources = s.syncSources.filter((x) => x.id !== id);
 }
 function when(iso: string) {
-  return iso ? new Date(iso).toLocaleString(s.locale === "fa" ? "fa-IR" : "en-GB") : t("settings.sync.never");
+  if (!iso) return t("settings.sync.never");
+  const d = new Date(iso);
+  return `${formatDate(d, s.locale, s.timeZone)} ${formatTime(d, s.locale, s.timeZone)}`;
 }
 function outcome(id: string) {
   const r = sync.results[id];

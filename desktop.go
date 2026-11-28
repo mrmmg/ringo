@@ -79,7 +79,8 @@ func (d *Desktop) attach(app *application.App, main *application.WebviewWindow) 
 
 func (d *Desktop) buildTray() {
 	d.tray = d.app.SystemTray.New()
-	d.tray.SetTooltip("Softphone")
+	d.tray.SetIcon(appIconPNG)
+	d.tray.SetTooltip("Ringo")
 	menu := d.app.NewMenu()
 	menu.Add("Show").OnClick(func(*application.Context) { d.ShowMain() })
 	d.status = menu.Add("No account").SetEnabled(false)
@@ -122,7 +123,7 @@ func (d *Desktop) UpdateTray(regState, who string) {
 	}
 	d.status.SetLabel(label)
 	d.dnd.SetChecked(cur.Dnd)
-	tip := "Softphone — " + label
+	tip := "Ringo — " + label
 	if cur.Dnd {
 		tip += " · Do not disturb"
 	}

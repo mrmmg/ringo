@@ -34,7 +34,7 @@ func Set(on bool) error {
 	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 		return err
 	}
-	body := "[Desktop Entry]\nType=Application\nName=Softphone\nExec=" + quote(bin) + " " + Arg + "\nX-GNOME-Autostart-enabled=true\nTerminal=false\n"
+	body := "[Desktop Entry]\nType=Application\nName=Ringo\nExec=" + quote(bin) + " " + Arg + "\nX-GNOME-Autostart-enabled=true\nTerminal=false\n"
 	return os.WriteFile(p, []byte(body), 0o644)
 }
 

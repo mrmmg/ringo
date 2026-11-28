@@ -24,7 +24,8 @@ const now = useNow();
 
 const call = computed(() => calls.current);
 const contact = computed(() => (call.value ? contacts.lookup(call.value.remote) : undefined));
-const name = computed(() => contact.value?.name ?? call.value?.remote ?? "");
+// Local contact, then the name the provider sent with the INVITE, then the number.
+const name = computed(() => contact.value?.name ?? call.value?.remoteName ?? call.value?.remote ?? "");
 const elapsed = computed(() => {
   const a = call.value?.answeredAt;
   return a ? formatDuration((now.value - new Date(a).getTime()) / 1000, settings.locale) : "";

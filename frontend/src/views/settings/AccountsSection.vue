@@ -3,7 +3,7 @@ import { computed, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useAccounts, blankAccount, type Account, type Transport } from "@/stores/accounts";
 import { useSettings } from "@/stores/settings";
-import { digits, formatTime } from "@/lib/format";
+import { formatTime, toAsciiDigits } from "@/lib/format";
 import BaseButton from "@/components/base/BaseButton.vue";
 import BaseSwitch from "@/components/base/BaseSwitch.vue";
 import Segmented from "@/components/base/Segmented.vue";
@@ -39,10 +39,22 @@ function startEdit(a: Account) {
   form.value = { ...a, codecs: [...a.codecs] };
   password.value = "";
 }
+/** Ports, usernames, hosts and proxies are technical values: store ASCII only. */
+const ascii = (v: string | undefined) => toAsciiDigits((v ?? "").trim());
+const asciiNum = (v: number | string) => Math.trunc(Number(toAsciiDigits(String(v)))) || 0;
+
 async function save() {
   const f = form.value!;
-  errors.username = f.username.trim() ? "" : t("settings.accounts.required");
-  errors.domain = f.domain.trim() ? "" : t("settings.accounts.required");
+  f.username = ascii(f.username);
+  f.domain = ascii(f.domain);
+  f.authUsername = ascii(f.authUsername);
+  f.outboundProxy = ascii(f.outboundProxy);
+  f.stunServer = ascii(f.stunServer);
+  f.port = asciiNum(f.port);
+  f.regExpiry = asciiNum(f.regExpiry);
+  f.keepalive = asciiNum(f.keepalive);
+  errors.username = f.username ? "" : t("settings.accounts.required");
+  errors.domain = f.domain ? "" : t("settings.accounts.required");
   if (errors.username || errors.domain) return;
   if (!f.displayName) f.displayName = f.username;
   if (f.id) await store.update(f, password.value);
@@ -68,12 +80,12 @@ function stateOf(id: string) {
           v-if="stateOf(a.id)?.s === 'ok'"
           kind="ok"
           :title="`${a.displayName} · ${t('settings.accounts.registeredAt')}`"
-          :body="stateOf(a.id)?.at ? formatTime(new Date(stateOf(a.id)!.at!), settings.locale) : ''"
+          :body="stateOf(a.id)?.at ? formatTime(new Date(stateOf(a.id)!.at!), settings.locale, settings.timeZone) : ''"
         />
         <StatusBanner v-else-if="stateOf(a.id)?.s === 'failed'" kind="error" :title="t('settings.accounts.failedTitle')" :body="t('settings.accounts.failedReason', { reason: stateOf(a.id)?.reason ?? '' })" />
         <SettingsGroup :title="a.displayName">
-          <SettingsRow :label="t('settings.accounts.server')"><span dir="ltr">{{ a.domain }}:{{ digits(a.port, settings.locale) }}</span></SettingsRow>
-          <SettingsRow :label="t('settings.accounts.username')"><span dir="ltr">{{ digits(a.username, settings.locale) }}</span></SettingsRow>
+          <SettingsRow :label="t('settings.accounts.server')"><span dir="ltr">{{ a.domain }}:{{ a.port }}</span></SettingsRow>
+          <SettingsRow :label="t('settings.accounts.username')"><span dir="ltr">{{ a.username }}</span></SettingsRow>
           <SettingsRow :label="t('settings.accounts.transport')"><span dir="ltr">{{ a.transport.toUpperCase() }}</span></SettingsRow>
           <SettingsRow :label="t('settings.accounts.active')">
             <BaseButton v-if="store.active?.id !== a.id" variant="tonal" @click="store.setActive(a.id)">{{ t("settings.accounts.makeActive") }}</BaseButton>

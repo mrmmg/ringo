@@ -8,6 +8,7 @@ import BaseButton from "@/components/base/BaseButton.vue";
 import SelectField from "@/components/base/SelectField.vue";
 import SettingsGroup from "@/components/base/SettingsGroup.vue";
 import SettingsRow from "@/components/base/SettingsRow.vue";
+import BaseSwitch from "@/components/base/BaseSwitch.vue";
 import StatusBanner from "@/components/base/StatusBanner.vue";
 
 const { t } = useI18n();
@@ -62,6 +63,12 @@ async function testMic() {
         {{ level < 2 ? t("settings.audio.quiet") : t("settings.audio.levelResult", { n: digits(level, s.locale) }) }}
       </span>
       <BaseButton variant="tonal" :disabled="testing" @click="testMic">{{ t("settings.audio.testMic") }}</BaseButton>
+    </SettingsRow>
+    <SettingsRow :label="t('settings.audio.noise')">
+      <BaseSwitch v-model="s.noiseSuppression" :label="t('settings.audio.noise')" />
+    </SettingsRow>
+    <SettingsRow :label="t('settings.audio.agc')">
+      <BaseSwitch v-model="s.agc" :label="t('settings.audio.agc')" />
     </SettingsRow>
   </SettingsGroup>
   <StatusBanner kind="ok" :title="t('settings.audio.dspNote')" />

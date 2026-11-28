@@ -1,13 +1,15 @@
 [Desktop Entry]
 Version=1.0
-Name=My Product
-Comment=A softphone application
+Name=Ringo
+Comment=Lightweight SIP softphone
 # The Exec line includes %u to pass the URL to the application
-Exec=/usr/local/bin/softphone %u
+Exec=/usr/local/bin/ringo %u
 Terminal=false
 Type=Application
-Icon=softphone
-Categories=Utility;
-StartupWMClass=softphone
+Icon=ringo
+Categories=Network;Telephony;
+StartupWMClass=ringo
+# Click-to-dial: Chrome and other browsers hand tel:/sip: links to this entry.
+MimeType=x-scheme-handler/tel;x-scheme-handler/sip;x-scheme-handler/ringo;
 
  

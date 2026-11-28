@@ -8,6 +8,8 @@ export interface HistoryEntry {
   id: string;
   direction: "in" | "out";
   remote: string;
+  /** Caller name from the provider/PBX (contacts take precedence over it). */
+  remoteName?: string;
   startedAt: string;
   durationS: number;
   result: CallResult;
@@ -46,6 +48,7 @@ export const useHistory = defineStore("history", () => {
       id: c.id + "-" + start,
       direction: c.direction,
       remote: c.remote,
+      remoteName: c.remoteName,
       startedAt: c.startedAt,
       durationS: answered ? Math.round((Date.now() - answered) / 1000) : 0,
       result: c.result ?? "failed",

@@ -6,6 +6,8 @@ export interface CallInfo {
   account: string;
   direction: "in" | "out";
   remote: string;
+  /** Caller name supplied by the provider/PBX, when it sends one. */
+  remoteName?: string;
   state: CallState;
   muted: boolean;
   startedAt: string;

@@ -8,26 +8,26 @@
         AllowPromptForPassword="false">
     </Settings>
     <Installer
-        Path="softphone"
+        Path="ringo"
         Arguments=""
-        InstallLocation="C:\Program Files\My Company\My Product">
+        InstallLocation="C:\Program Files\Ringo\Ringo">
     </Installer>
     <PackageInformation
-        PackageName="My Product"
-        PackageDisplayName="My Product"
-        PublisherName="CN=My Company"
-        PublisherDisplayName="My Company"
+        PackageName="Ringo"
+        PackageDisplayName="Ringo"
+        PublisherName="CN=Ringo"
+        PublisherDisplayName="Ringo contributors"
         Version="0.1.0.0"
-        PackageDescription="A softphone application">
+        PackageDescription="A lightweight SIP softphone">
         <Capabilities>
             <Capability Name="runFullTrust" />
             
         </Capabilities>
         <Applications>
             <Application
-                Id="com.example.softphone"
-                Description="A softphone application"
-                DisplayName="My Product"
+                Id="com.example.ringo"
+                Description="A lightweight SIP softphone"
+                DisplayName="Ringo"
                 ExecutableName="softphone"
                 EntryPoint="Windows.FullTrustApplication">
                 
@@ -41,9 +41,9 @@
         </Dependencies>
         <Properties>
             <Framework>false</Framework>
-            <DisplayName>My Product</DisplayName>
-            <PublisherDisplayName>My Company</PublisherDisplayName>
-            <Description>A softphone application</Description>
+            <DisplayName>Ringo</DisplayName>
+            <PublisherDisplayName>Ringo contributors</PublisherDisplayName>
+            <Description>A lightweight SIP softphone</Description>
             <Logo>Assets\AppIcon.png</Logo>
         </Properties>
     </PackageInformation>
