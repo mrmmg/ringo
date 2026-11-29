@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { ipc, type AboutInfo } from "@/ipc";
+import { ipc, type AboutInfo, type UpdateInfo } from "@/ipc";
 import { useSettings } from "@/stores/settings";
+import BaseSwitch from "@/components/base/BaseSwitch.vue";
 import BaseButton from "@/components/base/BaseButton.vue";
 import Segmented from "@/components/base/Segmented.vue";
 import SettingsGroup from "@/components/base/SettingsGroup.vue";
@@ -19,6 +20,19 @@ const note = ref("");
 const error = ref("");
 const confirming = ref(false);
 
+const upd = ref<UpdateInfo | null>(null);
+const checking = ref(false);
+async function checkNow() {
+  checking.value = true;
+  try {
+    upd.value = await ipc.update.check();
+  } catch (e) {
+    upd.value = { current: "", latest: "", available: false, url: "", downloadUrl: "", error: String((e as Error)?.message ?? e) };
+  } finally {
+    checking.value = false;
+  }
+}
+
 type Level = "debug" | "info" | "warn" | "error";
 const levels = computed(() => [
   { value: "debug" as Level, label: t("settings.advanced.levelDebug") },
@@ -27,7 +41,11 @@ const levels = computed(() => [
   { value: "error" as Level, label: t("settings.advanced.levelError") },
 ]);
 
-onMounted(async () => (about.value = await ipc.settings.about()));
+onMounted(async () => {
+  about.value = await ipc.settings.about();
+  // Auto-check once per visit; "dev" builds have nothing to compare against.
+  if (s.checkUpdates && about.value.version !== "dev") void checkNow();
+});
 
 async function run(fn: () => Promise<void>) {
   error.value = note.value = "";
@@ -66,6 +84,22 @@ const reset = () =>
         <BaseButton variant="secondary" @click="confirming = false">{{ t("settings.sync.cancel") }}</BaseButton>
       </template>
     </SettingsRow>
+  </SettingsGroup>
+  <SettingsGroup :title="t('settings.advanced.updates')">
+    <SettingsRow :label="t('settings.advanced.autoCheck')"><BaseSwitch v-model="s.checkUpdates" :label="t('settings.advanced.autoCheck')" /></SettingsRow>
+    <SettingsRow :label="t('settings.advanced.checkNow')">
+      <BaseButton variant="tonal" :disabled="checking" @click="checkNow">{{ checking ? t("settings.advanced.checking") : t("settings.advanced.checkNow") }}</BaseButton>
+    </SettingsRow>
+    <div v-if="upd" class="py-2">
+      <StatusBanner v-if="upd.error" kind="error" :title="t('settings.advanced.checkFailed', { e: upd.error })" />
+      <StatusBanner v-else-if="upd.available" kind="ok" :title="t('settings.advanced.available', { v: upd.latest })">
+        <div class="flex flex-wrap gap-2">
+          <BaseButton v-if="upd.downloadUrl" @click="ipc.update.open(upd.downloadUrl)">{{ t("settings.advanced.download") }}</BaseButton>
+          <BaseButton variant="secondary" @click="ipc.update.open(upd.url)">{{ t("settings.advanced.releasePage") }}</BaseButton>
+        </div>
+      </StatusBanner>
+      <p v-else class="text-small text-text-3">{{ t("settings.advanced.upToDate", { v: upd.current }) }}</p>
+    </div>
   </SettingsGroup>
   <SettingsGroup v-if="about" :title="t('settings.advanced.about')">
     <SettingsRow :label="t('settings.advanced.version')"><span dir="ltr">{{ about.version }}</span></SettingsRow>

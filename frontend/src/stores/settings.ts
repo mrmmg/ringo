@@ -55,6 +55,7 @@ export const useSettings = defineStore("settings", () => {
   const ringtoneId = ref("classic");
   const forwarding = ref<BackendSettings["forwarding"]>({ mode: "off", target: "", seconds: 20 });
   const network = ref<BackendSettings["network"]>({ sipPort: 0, rtpMin: 10000, rtpMax: 20000, stun: "", keepalive: 25, dscp: 0 });
+  const checkUpdates = ref(true);
   const logLevel = ref<BackendSettings["logLevel"]>("info");
   const syncSources = ref<BackendSettings["syncSources"]>([]);
   const loaded = ref(false);
@@ -91,7 +92,7 @@ export const useSettings = defineStore("settings", () => {
       closeToTray: closeToTray.value, missedNotify: missedNotify.value, autostart: autostart.value,
       startMinimized: startMinimized.value, callWaiting: callWaiting.value, autoAnswer: autoAnswer.value, confirmHangup: confirmHangup.value,
       localDtmf: localDtmf.value, popup: popup.value, forwarding: forwarding.value, network: network.value,
-      logLevel: logLevel.value, syncSources: syncSources.value,
+      checkUpdates: checkUpdates.value, logLevel: logLevel.value, syncSources: syncSources.value,
     };
   }
   function adopt(b: BackendSettings) {
@@ -116,6 +117,7 @@ export const useSettings = defineStore("settings", () => {
     popup.value = !!b.popup;
     forwarding.value = b.forwarding;
     network.value = b.network;
+    checkUpdates.value = b.checkUpdates ?? true;
     logLevel.value = b.logLevel;
     syncSources.value = b.syncSources ?? [];
   }
@@ -133,7 +135,7 @@ export const useSettings = defineStore("settings", () => {
   let timer: ReturnType<typeof setTimeout> | undefined;
   watch(
     [inputDevice, outputDevice, ringDevice, ringtoneId, ringVolume, timeZone, noiseSuppression, agc, dnd, dndCode, closeToTray, missedNotify, autostart,
-      startMinimized, callWaiting, autoAnswer, confirmHangup, localDtmf, popup, forwarding, network, logLevel, syncSources],
+      startMinimized, callWaiting, autoAnswer, confirmHangup, localDtmf, popup, forwarding, network, checkUpdates, logLevel, syncSources],
     () => {
       if (!loaded.value || !ipc.inWails || readOnly) return;
       clearTimeout(timer);
@@ -154,5 +156,5 @@ export const useSettings = defineStore("settings", () => {
     if (b) adopt(b);
   }
 
-  return { boot, resetAll, loaded, saveError, inputDevice, outputDevice, ringDevice, ringtoneId, timeZone, noiseSuppression, agc, forwarding, network, logLevel, syncSources, autoAnswer, locale, theme, dnd, dndCode, closeToTray, missedNotify, autostart, startMinimized, callWaiting, confirmHangup, localDtmf, popup, ringVolume, isRtl };
+  return { boot, resetAll, loaded, saveError, inputDevice, outputDevice, ringDevice, ringtoneId, timeZone, noiseSuppression, agc, forwarding, network, checkUpdates, logLevel, syncSources, autoAnswer, locale, theme, dnd, dndCode, closeToTray, missedNotify, autostart, startMinimized, callWaiting, confirmHangup, localDtmf, popup, ringVolume, isRtl };
 });

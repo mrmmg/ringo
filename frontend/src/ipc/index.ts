@@ -1,6 +1,6 @@
 // The only module that talks to the Wails runtime (decision D10).
 // Outside Wails (plain `vite`, tests) it falls back to a tiny in-browser simulator.
-import { Events, Window } from "@wailsio/runtime";
+import { Browser, Events, Window } from "@wailsio/runtime";
 import * as Calls from "../../bindings/github.com/example/softphone/callservice";
 import * as Accts from "../../bindings/github.com/example/softphone/accountservice";
 import * as SettingsSvc from "../../bindings/github.com/example/softphone/settingsservice";
@@ -8,6 +8,7 @@ import * as AudioSvc from "../../bindings/github.com/example/softphone/audioserv
 import * as SyncSvc from "../../bindings/github.com/example/softphone/syncservice";
 import * as StoreSvc from "../../bindings/github.com/example/softphone/storeservice";
 import * as AppSvc from "../../bindings/github.com/example/softphone/appservice";
+import * as UpdateSvc from "../../bindings/github.com/example/softphone/updateservice";
 import type { CallInfo } from "./types";
 
 export type { CallInfo, CallState, CallResult } from "./types";
@@ -113,6 +114,7 @@ export interface BackendSettings {
   popup: boolean;
   forwarding: { mode: "off" | "always" | "busy" | "no_answer"; target: string; seconds: number };
   network: { sipPort: number; rtpMin: number; rtpMax: number; stun: string; keepalive: number; dscp: number };
+  checkUpdates: boolean;
   logLevel: "debug" | "info" | "warn" | "error";
   syncSources: SyncSource[];
 }
@@ -126,6 +128,14 @@ export interface Ringtone {
   id: string;
   name: string;
   builtin: boolean;
+}
+export interface UpdateInfo {
+  current: string;
+  latest: string;
+  available: boolean;
+  url: string;
+  downloadUrl: string;
+  error: string;
 }
 export interface AboutInfo {
   version: string;
@@ -161,6 +171,14 @@ export const ipc = {
     /** Closes the window this code runs in (the incoming popup). */
     closeSelf: () => {
       if (inWails) void Window.Close();
+    },
+  },
+  update: {
+    check: async (): Promise<UpdateInfo> =>
+      inWails ? ((await UpdateSvc.Check()) as unknown as UpdateInfo) : { current: "dev", latest: "dev", available: false, url: "", downloadUrl: "", error: "development build" },
+    open: async (url: string) => {
+      if (inWails) await Browser.OpenURL(url);
+      else window.open(url, "_blank", "noopener");
     },
   },
   onSettingsChanged(h: (dnd: boolean) => void): () => void {

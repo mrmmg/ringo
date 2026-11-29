@@ -68,6 +68,7 @@ type Settings struct {
 	Popup            bool         `json:"popup"`
 	Forwarding       Forwarding   `json:"forwarding"`
 	Network          Network      `json:"network"`
+	CheckUpdates     bool         `json:"checkUpdates"`
 	LogLevel         string       `json:"logLevel"`
 	SyncSources      []SyncSource `json:"syncSources"`
 }
@@ -79,9 +80,10 @@ func defaultSettings() Settings {
 		NoiseSuppression: true,
 		RingtoneID:       "classic", RingVolume: 80, DndCode: 486,
 		CloseToTray: true, MissedNotify: true, CallWaiting: true, LocalDtmf: true, Popup: true,
-		Forwarding: Forwarding{Mode: "off", Seconds: 20},
-		Network:    Network{RtpMin: 10000, RtpMax: 20000, Keepalive: 25},
-		LogLevel:   "info", SyncSources: []SyncSource{},
+		Forwarding:   Forwarding{Mode: "off", Seconds: 20},
+		Network:      Network{RtpMin: 10000, RtpMax: 20000, Keepalive: 25},
+		CheckUpdates: true,
+		LogLevel:     "info", SyncSources: []SyncSource{},
 	}
 }
 
@@ -238,7 +240,7 @@ type AboutInfo struct {
 
 func (s *SettingsService) About() AboutInfo {
 	a := AboutInfo{
-		Version:     "0.1.0",
+		Version:     Version,
 		Go:          runtime.Version(),
 		OS:          runtime.GOOS + "/" + runtime.GOARCH,
 		Attribution: "Telephone icons created by lakonicon - Flaticon (https://www.flaticon.com/free-icons/telephone)",

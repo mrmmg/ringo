@@ -100,6 +100,7 @@ func main() {
 			application.NewService(callsvc),
 			application.NewService(accounts),
 			application.NewService(settings),
+			application.NewService(NewUpdateService()),
 			application.NewService(NewStoreService(dir)),
 			application.NewService(ringer),
 			application.NewService(NewSyncService(settings)),
