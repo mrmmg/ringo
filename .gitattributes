@@ -1,0 +1,2 @@
+# Keep the README screenshots out of source archives (git archive / GitHub "Source code" zips).
+art/ export-ignore

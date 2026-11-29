@@ -28,6 +28,34 @@ keeps your call history and contacts locally.
 - **Phone-sized window**, light/dark theme, time-zone setting.
 - **Updates:** checks the public GitHub releases API from Settings > Advanced.
 
+## Screenshots
+
+<details>
+<summary>Show screenshots</summary>
+
+<p align="center">
+<table align="center">
+  <tr>
+    <td align="center"><img src="art/1-main-page.png" width="150" alt="Home"></td>
+    <td align="center"><img src="art/2-main-page-quick-access-call-page.png" width="150" alt="Quick dial"></td>
+    <td align="center"><img src="art/3-main-page-incoming-call.png" width="150" alt="Incoming call"></td>
+    <td align="center"><img src="art/4-recent-calls-page.png" width="150" alt="Recent calls"></td>
+    <td align="center"><img src="art/5-contacts-page.png" width="150" alt="Contacts"></td>
+    <td align="center"><img src="art/6-settings-main-page.png" width="150" alt="Settings"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Home</sub></td>
+    <td align="center"><sub>Quick dial</sub></td>
+    <td align="center"><sub>Incoming call</sub></td>
+    <td align="center"><sub>Recent calls</sub></td>
+    <td align="center"><sub>Contacts</sub></td>
+    <td align="center"><sub>Settings</sub></td>
+  </tr>
+</table>
+</p>
+
+</details>
+
 ## The problem it solves
 
 Companies running their own PBX usually hand staff a generic softphone that is
