@@ -7,6 +7,23 @@ a release is created from each `vX.Y.Z[-rcN]` git tag.
 
 ## [Unreleased]
 
+## [1.0.0]
+
+First stable release. It contains everything from the 1.0.0 release candidates:
+
+### Added
+- SIP softphone: accounts, calls, call waiting, hold, transfer, forwarding, DND.
+- Click-to-dial (`tel:`, `sip:`, `ringo://dial`), contacts (CSV import/export and
+  sync), recents grouped by day.
+- Audio settings with noise suppression and AGC, ringtones, incoming-call popup.
+- Phone-sized window; Persian (RTL) and English UI.
+- Update check against the GitHub releases (Settings > Advanced > Updates).
+- Installers for Windows (NSIS), Linux (AppImage) and macOS (dmg).
+
+### Fixed
+- Incoming-call popup is shown when the app is hidden in the tray.
+- Release builds on Windows and macOS.
+
 ## [1.0.0-rc4]
 
 ### Fixed
