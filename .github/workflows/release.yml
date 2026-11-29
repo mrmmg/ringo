@@ -47,11 +47,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev libasound2-dev wget file
       - run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0
-      - run: go test ./...
       - name: Build and package
         run: |
           wails3 task version:sync
           wails3 build
+          go test ./...
           wails3 task linux:create:appimage
           mkdir dist
           mv bin/*.AppImage "dist/ringo_${VERSION}_linux_amd64.AppImage"
@@ -83,11 +83,11 @@ jobs:
       - run: choco install nsis -y --no-progress
       - run: echo "C:\Program Files (x86)\NSIS" >> "$GITHUB_PATH"
       - run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0
-      - run: go test ./...
       - name: Build and package
         run: |
           wails3 task version:sync
           wails3 build
+          go test ./...
           wails3 task windows:create:nsis:installer
           mkdir dist
           mv bin/ringo-amd64-installer.exe "dist/ringo_${VERSION}_windows_amd64_setup.exe"
@@ -99,7 +99,7 @@ jobs:
   macos:
     name: macOS (dmg)
     needs: version
-    runs-on: macos-14
+    runs-on: macos-latest
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
@@ -113,11 +113,11 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0
-      - run: go test ./...
       - name: Build universal app
         run: |
           wails3 task version:sync
           wails3 task darwin:package:universal
+          go test ./...
           wails3 task darwin:create:dmg
           mkdir dist
           mv bin/*.dmg "dist/ringo_${VERSION}_macos_universal.dmg"
