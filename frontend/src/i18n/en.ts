@@ -8,7 +8,7 @@ const en: Messages = {
   accounts: { switch: "Switch account", manage: "Manage accounts" },
   dnd: "Do not disturb",
   home: {
-    placeholder: "Type a name or number and press Enter to call",
+    placeholder: "Type a number, press Enter",
     recents: "Recent calls",
     quick: "Quick access",
     keypad: "Keypad",

@@ -6,7 +6,7 @@ export default {
   accounts: { switch: "تغییر حساب", manage: "مدیریت حساب‌ها" },
   dnd: "مزاحم نشوید",
   home: {
-    placeholder: "نام یا شماره را بنویس و Enter بزن تا تماس برقرار شود",
+    placeholder: "شماره را بزن و Enter",
     recents: "تماس‌های اخیر",
     quick: "دسترسی سریع",
     keypad: "صفحه‌کلید",

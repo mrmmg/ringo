@@ -18,10 +18,11 @@ defineExpose({ focus: () => input.value?.focus() });
     <input
       ref="input"
       v-model="model"
-      dir="auto"
+      :dir="model ? 'auto' : undefined"
       :aria-label="label"
       :placeholder="placeholder"
       class="min-w-0 flex-1 border-0 bg-transparent text-input text-text outline-0 placeholder:text-text-3 focus-visible:outline-0"
+      :class="model ? '[unicode-bidi:plaintext]' : ''"
       @keydown.enter="emit('submit')"
     />
     <span dir="ltr" class="rounded-[7px] bg-surface-muted px-[9px] py-1 text-[12px] font-semibold text-text-3">Ctrl K</span>

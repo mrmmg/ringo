@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 import { useHistory, type HistoryEntry } from "@/stores/history";
 import { useCalls } from "@/stores/calls";
 import { useSettings } from "@/stores/settings";
-import { digits, formatTime, sameDay } from "@/lib/format";
+import { dayKey, digits, formatDate, formatTime } from "@/lib/format";
 import { normalizeNumber } from "@/lib/phone";
 import { useCallNames } from "@/lib/useCallNames";
 import SearchField from "@/components/base/SearchField.vue";
@@ -40,8 +40,26 @@ const filtered = computed(() =>
 const count = (f: typeof filter.value) =>
   digits(history.items.filter((e) => (f === "all" ? true : f === "missed" ? e.result === "missed" : e.direction === f)).length, settings.locale);
 
-const today = computed(() => filtered.value.filter((e) => sameDay(new Date(e.startedAt), new Date(), settings.timeZone)));
-const earlier = computed(() => filtered.value.filter((e) => !sameDay(new Date(e.startedAt), new Date(), settings.timeZone)));
+// Group by calendar day (in the chosen time zone): Today, Yesterday, then the full date.
+const groups = computed(() => {
+  const zone = settings.timeZone;
+  const now = Date.now();
+  const todayKey = dayKey(new Date(now), zone);
+  const yesterdayKey = dayKey(new Date(now - 864e5), zone);
+  const out: { key: string; title: string; list: HistoryEntry[] }[] = [];
+  for (const e of filtered.value) {
+    const d = new Date(e.startedAt);
+    const key = dayKey(d, zone);
+    let g = out.find((x) => x.key === key);
+    if (!g) {
+      const title = key === todayKey ? t("recents.today") : key === yesterdayKey ? t("recents.yesterday") : formatDate(d, settings.locale, zone);
+      g = { key, title, list: [] };
+      out.push(g);
+    }
+    g.list.push(e);
+  }
+  return out;
+});
 const selected = computed(() => history.items.find((e) => e.id === selectedId.value));
 const forSelected = computed(() => (selected.value ? history.items.filter((e) => e.remote === selected.value!.remote) : []));
 const avg = computed(() => {
@@ -58,25 +76,25 @@ async function dial(n: string) {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 gap-6 px-12 pt-6">
+  <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-auto px-4 pt-3">
     <section class="flex min-w-0 flex-1 flex-col gap-3.5">
-      <div class="flex items-center gap-3">
+      <div class="flex flex-col gap-2">
         <div class="flex-1"><SearchField v-model="q" :placeholder="t('recents.search')" /></div>
-        <div class="flex gap-1.5">
+        <div class="flex flex-wrap gap-1.5">
           <FilterChip :active="filter === 'all'" :count="count('all')" @click="filter = 'all'">{{ t("recents.all") }}</FilterChip>
           <FilterChip :active="filter === 'missed'" :count="count('missed')" @click="filter = 'missed'">{{ t("recents.missed") }}</FilterChip>
           <FilterChip :active="filter === 'in'" :count="count('in')" @click="filter = 'in'">{{ t("recents.incoming") }}</FilterChip>
           <FilterChip :active="filter === 'out'" :count="count('out')" @click="filter = 'out'">{{ t("recents.outgoing") }}</FilterChip>
         </div>
       </div>
-      <div class="flex min-h-0 flex-1 flex-col gap-1.5 overflow-auto pb-6">
+      <div class="flex min-h-0 flex-1 flex-col gap-1.5 pb-2">
         <p v-if="!filtered.length" class="p-8 text-center text-text-3">{{ t("recents.empty") }}</p>
-        <template v-for="[title, list] in [[t('recents.today'), today], [t('recents.yesterday'), earlier]] as const" :key="title">
-          <template v-if="list.length">
-            <div class="px-1 pt-2 text-caption font-bold text-text-3">{{ title }}</div>
+        <template v-for="g in groups" :key="g.key">
+          <template v-if="g.list.length">
+            <div class="px-1 pt-2 text-caption font-bold text-text-3">{{ g.title }}</div>
             <div class="overflow-hidden rounded-lg border border-border bg-surface">
               <CallRow
-                v-for="e in list"
+                v-for="e in g.list"
                 :key="e.id"
                 :name="nameFor(e.remote, e.remoteName)"
                 :number="e.remote"
@@ -94,7 +112,7 @@ async function dial(n: string) {
       </div>
     </section>
 
-    <aside class="mb-6 flex w-[330px] flex-none flex-col items-center gap-3.5 rounded-xl border border-border bg-surface p-6">
+    <aside class="mb-4 flex w-full flex-none flex-col items-center gap-3.5 rounded-xl border border-border bg-surface p-6">
       <p v-if="!selected" class="my-auto text-small text-text-3">{{ t("recents.select") }}</p>
       <template v-else>
         <Avatar :name="nameFor(selected.remote, selected.remoteName)" :size="72" />

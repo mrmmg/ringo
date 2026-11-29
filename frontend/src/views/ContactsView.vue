@@ -92,8 +92,8 @@ function commit() {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 gap-6 px-12 py-6">
-    <section class="flex min-h-0 w-[330px] flex-none flex-col gap-3">
+  <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-auto px-4 py-3">
+    <section class="flex min-h-0 max-h-[55%] w-full flex-none flex-col gap-3">
       <SearchField v-model="q" :placeholder="t('contacts.search')" />
       <div class="min-h-0 flex-1 overflow-auto rounded-lg border border-border bg-surface">
         <p v-if="!list.length" class="p-6 text-center text-small text-text-3">{{ t("contacts.empty") }}<br />{{ t("contacts.emptyHint") }}</p>
@@ -125,7 +125,7 @@ function commit() {
       <p class="text-caption text-text-3">{{ t("csv.hint") }}</p>
     </section>
 
-    <section class="flex min-w-0 flex-1 flex-col gap-[22px] overflow-auto rounded-xl border border-border bg-surface px-8 py-7">
+    <section class="flex min-w-0 flex-none flex-col gap-4 rounded-xl border border-border bg-surface px-4 py-4">
       <StatusBanner v-if="importError" kind="error" :title="t('banner.syncFailed')" :body="importError" />
       <StatusBanner v-if="summary" kind="ok" :title="summary" />
 
@@ -148,7 +148,7 @@ function commit() {
         <div class="flex flex-col gap-2">
           <div class="text-caption font-semibold text-text-2">{{ t("contacts.numbers") }}</div>
           <div v-for="(n, i) in editing.numbers" :key="i" class="flex items-end gap-2">
-            <div class="w-40"><SelectField v-model="n.kind" :label="t('contacts.numbers')" :options="kinds" /></div>
+            <div class="w-28"><SelectField v-model="n.kind" :label="t('contacts.numbers')" :options="kinds" /></div>
             <div class="flex-1"><TextField v-model="n.value" :label="t('contacts.numbers')" ltr /></div>
           </div>
           <span v-if="errors.numbers" class="text-caption text-danger-text">{{ errors.numbers }}</span>
@@ -166,7 +166,7 @@ function commit() {
 
       <template v-else>
         <div class="flex items-center gap-5">
-          <Avatar :name="selected.name" :size="84" />
+          <Avatar :name="selected.name" :size="72" />
           <div class="min-w-0 flex-1 truncate text-[24px] font-bold">{{ selected.name }}</div>
           <div class="flex gap-2">
             <IconButton :icon="IconEdit" variant="outline" :label="t('contacts.edit')" @click="startEdit(selected)" />

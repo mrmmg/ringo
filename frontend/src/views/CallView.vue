@@ -82,8 +82,8 @@ async function end() {
 </script>
 
 <template>
-  <div v-if="call" class="flex min-h-0 flex-1 gap-7 px-12 py-7">
-    <section class="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto rounded-2xl border border-border bg-surface">
+  <div v-if="call" class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 py-4">
+    <section class="flex min-w-0 flex-none flex-col rounded-2xl border border-border bg-surface">
      <div class="m-auto flex w-full flex-col items-center gap-6 px-6 py-7">
       <div class="flex flex-none flex-col items-center gap-2.5">
         <Avatar :name="name" :size="112" />
@@ -92,18 +92,18 @@ async function end() {
         <div v-if="elapsed" dir="ltr" class="mt-1.5 text-timer font-medium tracking-[2px]">{{ elapsed }}</div>
       </div>
 
-      <div class="flex flex-none gap-[18px]">
+      <div class="flex flex-none gap-3">
         <div @click="toggleMute"><CallControl :icon="call.muted ? IconMicOff : IconMic" :label="t('call.mute')" :on="call.muted" /></div>
         <div @click="toggleHold"><CallControl :icon="IconHold" :label="t('call.hold')" :on="call.state === 'held'" /></div>
         <div @click="showPad = !showPad"><CallControl :icon="IconKeypad" :label="t('call.keypad')" :on="showPad" /></div>
         <div @click="showTransfer = !showTransfer"><CallControl :icon="IconTransfer" :label="t('call.transfer')" :on="showTransfer" /></div>
       </div>
 
-      <div v-if="showPad" class="w-[280px] flex-none">
+      <div v-if="showPad" class="w-full max-w-[280px] flex-none">
         <div dir="ltr" class="mb-2 h-7 text-center text-[20px] tracking-[1px]">{{ sent }}</div>
         <Keypad compact @press="press" />
       </div>
-      <form v-if="showTransfer" class="flex w-[320px] flex-none items-end gap-2" @submit.prevent="transfer(transferTo)">
+      <form v-if="showTransfer" class="flex w-full max-w-[320px] flex-none items-end gap-2" @submit.prevent="transfer(transferTo)">
         <div class="flex-1"><TextField v-model="transferTo" :label="t('call.transferTo')" ltr /></div>
         <BaseButton type="submit">{{ t("call.transferGo") }}</BaseButton>
       </form>
@@ -119,7 +119,7 @@ async function end() {
      </div>
     </section>
 
-    <aside class="flex w-80 flex-none flex-col gap-4">
+    <aside class="flex w-full flex-none flex-col gap-4">
       <div class="flex flex-col gap-2.5 rounded-lg border border-border bg-surface p-4">
         <div class="text-small font-bold text-text-2">{{ t("call.quickTransfer") }}</div>
         <div class="flex flex-wrap gap-2">
@@ -134,7 +134,7 @@ async function end() {
           </button>
         </div>
       </div>
-      <div class="flex min-h-0 flex-1 flex-col gap-2.5 rounded-lg border border-border bg-surface p-4">
+      <div class="flex min-h-[140px] flex-col gap-2.5 rounded-lg border border-border bg-surface p-4">
         <label for="note" class="text-small font-bold text-text-2">{{ t("call.note") }}</label>
         <textarea id="note" :placeholder="t('call.notePlaceholder')" class="flex-1 resize-none rounded-md border border-border bg-surface-subtle p-3 text-[14px] leading-[1.8]" />
       </div>

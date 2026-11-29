@@ -25,7 +25,7 @@ const rangeBad = computed(() => s.network.rtpMin < 1024 || s.network.rtpMax > 65
   <SettingsGroup :title="t('settings.sections.network')">
     <div class="flex flex-col gap-4 py-3">
       <TextField v-model="sipPort" :label="`${t('settings.network.sipPort')} (0 = ${t('settings.network.auto')})`" type="number" ltr />
-      <div class="grid grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 gap-4">
         <TextField v-model="rtpMin" :label="`${t('settings.network.rtp')}: ${t('settings.network.from')}`" type="number" ltr :error="rangeBad ? t('settings.network.invalidRange') : ''" />
         <TextField v-model="rtpMax" :label="`${t('settings.network.rtp')}: ${t('settings.network.to')}`" type="number" ltr />
       </div>

@@ -76,7 +76,7 @@ onBeforeUnmount(() => {
       v-if="open"
       role="listbox"
       :aria-label="t('accounts.switch')"
-      class="absolute end-0 top-full z-30 mt-2 w-[290px] rounded-lg border border-border bg-surface p-1 shadow-window"
+      class="absolute end-0 top-full z-30 mt-2 w-[min(290px,calc(100vw-24px))] rounded-lg border border-border bg-surface p-1 shadow-window"
     >
       <li v-for="a in accounts.items" :key="a.id">
         <button

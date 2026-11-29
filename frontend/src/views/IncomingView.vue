@@ -61,7 +61,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
 </script>
 
 <template>
-  <div v-if="call" class="mx-auto flex h-[340px] w-[460px] flex-col gap-5 rounded-2xl border border-border-strong bg-surface p-6 shadow-window" role="alertdialog" :aria-label="t('incoming.title')">
+  <div v-if="call" class="mx-auto flex min-h-[340px] w-full max-w-[460px] flex-col gap-5 rounded-2xl border border-border-strong bg-surface p-6 shadow-window" role="alertdialog" :aria-label="t('incoming.title')">
     <div class="flex items-center justify-between text-small text-text-3">
       <span class="flex items-center gap-2 font-semibold text-accent-text"><span class="h-2 w-2 rounded-full bg-accent" />{{ t("incoming.title") }}</span>
       <span>{{ t("incoming.toExt", { n: accounts.active?.username ?? "" }) }}</span>

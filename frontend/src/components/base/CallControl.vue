@@ -5,7 +5,7 @@ defineProps<{ icon: Component; label: string; on?: boolean; disabled?: boolean }
 </script>
 
 <template>
-  <div class="flex w-[84px] flex-col items-center gap-2">
+  <div class="flex w-[72px] flex-col items-center gap-2">
     <button
       type="button"
       :aria-label="label"

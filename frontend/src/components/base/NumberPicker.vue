@@ -55,7 +55,7 @@ onUnmounted(() => {
 
 <template>
   <div class="fixed inset-0 z-30 flex items-center justify-center bg-black/40 p-6" @click.self="emit('close')">
-    <div role="dialog" aria-modal="true" :aria-label="t('home.pickTitle')" class="w-[360px] max-w-full rounded-xl border border-border-strong bg-surface p-4 shadow-popover">
+    <div role="dialog" aria-modal="true" :aria-label="t('home.pickTitle')" class="w-[360px] max-w-[calc(100vw-24px)] rounded-xl border border-border-strong bg-surface p-4 shadow-popover">
       <div class="mb-3 flex items-center gap-3">
         <Avatar :name="name" :size="44" />
         <div class="min-w-0">

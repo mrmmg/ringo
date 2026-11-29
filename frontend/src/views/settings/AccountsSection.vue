@@ -103,7 +103,7 @@ function stateOf(id: string) {
 
   <form v-else class="flex flex-col gap-[18px] rounded-xl border border-border bg-surface px-[26px] py-[22px]" @submit.prevent="save">
     <h2 class="text-subtitle font-bold">{{ t("settings.accounts.title") }}</h2>
-    <div class="grid grid-cols-2 gap-4">
+    <div class="grid grid-cols-1 gap-4">
       <TextField v-model="form.displayName" :label="t('settings.accounts.displayName')" />
       <TextField v-model="form.username" :label="t('settings.accounts.username')" ltr :error="errors.username" />
       <TextField v-model="form.authUsername" :label="t('settings.accounts.authUser')" ltr />

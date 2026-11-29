@@ -133,11 +133,11 @@ func main() {
 		Name:   mainName,
 		Hidden: startHidden, // autostart + "start minimized": live in the tray
 		Title:  "Ringo",
-		// Window sized to the golden ratio (1000 / 618 ≈ 1.618).
-		Width:     1040,
-		Height:    680,
-		MinWidth:  880,
-		MinHeight: 600,
+		// Tall, phone-like window (same as the openvpn-wails app) so it takes little screen space.
+		Width:     440,
+		Height:    820,
+		MinWidth:  420,
+		MinHeight: 560,
 		Mac: application.MacWindow{
 			InvisibleTitleBarHeight: 50,
 			Backdrop:                application.MacBackdropTranslucent,

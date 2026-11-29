@@ -11,7 +11,6 @@ export const router = createRouter({
     {
       path: "/settings",
       component: () => import("./views/SettingsView.vue"),
-      redirect: "/settings/accounts",
       children: [
         { path: "accounts", component: () => import("./views/settings/AccountsSection.vue") },
         { path: "appearance", component: () => import("./views/settings/AppearanceSection.vue") },

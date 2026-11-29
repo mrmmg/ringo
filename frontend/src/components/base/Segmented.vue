@@ -4,14 +4,14 @@ const model = defineModel<T>({ required: true });
 </script>
 
 <template>
-  <div role="radiogroup" :aria-label="label" :dir="ltr ? 'ltr' : undefined" class="inline-flex rounded-md bg-surface-muted p-[3px]">
+  <div role="radiogroup" :aria-label="label" :dir="ltr ? 'ltr' : undefined" class="inline-flex max-w-full rounded-md bg-surface-muted p-[3px]">
     <button
       v-for="o in options"
       :key="o.value"
       type="button"
       role="radio"
       :aria-checked="model === o.value"
-      class="min-w-[72px] rounded-sm px-4 py-2 text-center text-small transition-colors"
+      class="min-w-0 flex-1 whitespace-nowrap rounded-sm px-3 py-2 text-center text-small transition-colors"
       :class="model === o.value ? 'bg-surface font-bold text-text' : 'font-medium text-text-3'"
       @click="model = o.value"
     >

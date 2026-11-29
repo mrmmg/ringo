@@ -96,7 +96,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
 </script>
 
 <template>
-  <div class="relative flex min-h-0 flex-1 flex-col gap-[22px] overflow-auto px-12 pt-7">
+  <div class="relative flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-4">
     <div v-if="!accounts.items.length" class="flex flex-1 flex-col items-center justify-center gap-3 text-center">
       <h2 class="text-title font-bold">{{ t("empty.noAccount") }}</h2>
       <p class="text-text-3">{{ t("empty.noAccountBody") }}</p>
@@ -107,13 +107,13 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
 
       <div v-if="matches.length" class="flex flex-col gap-2">
         <h2 class="text-[14px] font-bold text-text-2">{{ t("home.matches") }}</h2>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 gap-2">
           <ContactCard v-for="c in matches" :key="c.id" :name="c.name" :number="shownNumber(c)" :more="moreCount(c)" @call="callContact(c)" />
         </div>
       </div>
 
-      <div class="flex min-h-0 gap-7 pb-6">
-        <section class="w-[340px] flex-none" :aria-label="t('home.keypad')">
+      <div class="flex min-h-0 flex-col gap-5 pb-4">
+        <section class="w-full flex-none" :aria-label="t('home.keypad')">
           <div class="rounded-xl border border-border bg-surface p-4">
             <Keypad large @press="press" />
             <div class="mt-3 flex items-center gap-2">

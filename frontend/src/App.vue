@@ -74,9 +74,9 @@ watch(
   <div v-else class="flex h-full flex-col bg-app text-text">
     <AppHeader />
     <OngoingCallBar />
-    <StatusBanner v-if="calls.lastError" kind="error" :title="t('home.dialFailed')" :body="calls.lastError" class="mx-12 mt-4 !py-2" />
-    <StatusBanner v-if="mockMode" kind="ok" :title="t('banner.mock')" class="mx-12 mt-4 !py-2" />
-    <div v-if="calls.incoming.length" class="mx-12 mt-4"><IncomingView /></div>
+    <StatusBanner v-if="calls.lastError" kind="error" :title="t('home.dialFailed')" :body="calls.lastError" class="mx-4 mt-4 !py-2" />
+    <StatusBanner v-if="mockMode" kind="ok" :title="t('banner.mock')" class="mx-4 mt-4 !py-2" />
+    <div v-if="calls.incoming.length" class="mx-4 mt-4"><IncomingView /></div>
     <RouterView />
     <div v-if="mockMode" class="fixed bottom-4 end-4 z-20">
       <BaseButton variant="tonal" @click="ipc.calls.simulateIncoming('104')">Simulate incoming call</BaseButton>

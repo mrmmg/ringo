@@ -7,7 +7,6 @@ import { digits } from "@/lib/format";
 import TopTabs from "@/components/base/TopTabs.vue";
 import BaseSwitch from "@/components/base/BaseSwitch.vue";
 import AccountSwitcher from "@/components/app/AccountSwitcher.vue";
-import { IconPhone } from "@/icons";
 
 const { t } = useI18n();
 const settings = useSettings();
@@ -24,14 +23,14 @@ const tabs = computed(() => [
 </script>
 
 <template>
-  <header class="flex h-16 flex-none items-center justify-between border-b border-border bg-surface px-8">
-    <div class="flex items-center gap-7">
-      <div class="flex h-[34px] w-[34px] items-center justify-center rounded-sm bg-accent text-on-accent"><IconPhone class="h-[18px] w-[18px]" aria-hidden="true" /></div>
+  <header class="flex flex-none flex-col gap-1 border-b border-border bg-surface px-3 py-2">
+    <div class="flex items-center gap-2">
+      <img src="/phone-call.png" alt="Ringo" class="h-[30px] w-[30px] flex-none" />
       <TopTabs :tabs="tabs" />
     </div>
-    <div class="flex items-center gap-4 text-small text-text-2">
+    <div class="flex items-center justify-between gap-3 text-small text-text-2">
       <AccountSwitcher />
-      <span class="h-5 w-px bg-border" />
+      
       <span class="flex items-center gap-2.5">{{ t("dnd") }}<BaseSwitch v-model="settings.dnd" :label="t('dnd')" small /></span>
     </div>
   </header>
