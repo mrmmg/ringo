@@ -202,9 +202,10 @@ func (d *Desktop) showIncoming(c calls.Call) {
 	if cur.Dnd {
 		return // the manager rejects the call; no popup, no noise
 	}
-	if !cur.Popup || d.main.IsFocused() {
+	focused := d.mainFocused()
+	if !cur.Popup || focused {
 		// The in-app incoming card is visible when the main window has focus; otherwise notify.
-		if !d.main.IsFocused() {
+		if !focused {
 			d.notify("incoming-"+string(c.ID), "Incoming call", c.Remote)
 		}
 		return
@@ -220,6 +221,13 @@ func (d *Desktop) showIncoming(c calls.Call) {
 		Windows:          application.WindowsWindow{HiddenOnTaskbar: true}, // other OSes: frameless always-on-top windows are not listed
 		BackgroundColour: application.NewRGB(242, 244, 248),
 	})
+}
+
+// mainFocused reports whether the user can see the in-app incoming card. A window
+// hidden to the tray can keep a stale "active" flag (GTK never clears it for an
+// unmapped surface), so visibility is checked as well as focus.
+func (d *Desktop) mainFocused() bool {
+	return d.main.IsVisible() && !d.main.IsMinimised() && d.main.IsFocused()
 }
 
 // popupPosition puts the popup top-right of the primary screen (cursor-screen lookup is OS-specific).

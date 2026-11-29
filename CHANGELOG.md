@@ -7,6 +7,12 @@ a release is created from each `vX.Y.Z[-rcN]` git tag.
 
 ## [Unreleased]
 
+## [1.0.0-rc4]
+
+### Fixed
+- Incoming-call popup was not shown while the app was hidden in the tray: the
+  hidden window still reported itself as focused, so the popup was skipped.
+
 ## [1.0.0-rc3]
 
 ### Fixed
