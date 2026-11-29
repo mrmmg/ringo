@@ -1,59 +1,85 @@
-# Welcome to Your New Wails3 Project!
+# Ringo
 
-Congratulations on generating your Wails3 application! This README will guide you through the next steps to get your project up and running.
+A lightweight desktop SIP softphone for Windows, Linux and macOS, with a
+Persian (RTL) and English (LTR) interface.
 
-## Getting Started
+## What it is
 
-1. Navigate to your project directory in the terminal.
+Ringo is a small phone app that registers to a SIP server (for example an
+Asterisk/Issabel PBX) and lets you place and receive calls from your computer.
+It runs in the system tray, shows an always-on-top popup for incoming calls, and
+keeps your call history and contacts locally.
 
-2. To run your application in development mode, use the following command:
+## What it does
 
-   ```
-   wails3 dev
-   ```
+- **Calls:** outgoing and incoming calls, answer / decline, hold, mute, DTMF,
+  blind transfer, call waiting, do-not-disturb and client-side call forwarding.
+- **Fast dialing:** type a name or number and press Enter. Persian and Arabic
+  digits are normalised before dialing.
+- **Click-to-dial:** `tel:`, `sip:` and `ringo://dial?number=...` links open the
+  app and dial, so a button on an internal website can start a call.
+- **Several accounts:** all enabled accounts stay registered; you pick the
+  active one from the header.
+- **Contacts and history:** favorites for quick dial, CSV import (add-only, with
+  a downloadable sample), remote CSV sync, recent calls grouped by day.
+- **Audio:** device selection, noise suppression and automatic gain control,
+  several ringtones, a separate ringing device.
+- **Network:** configurable SIP/RTP ports, STUN, keepalive and DSCP.
+- **Phone-sized window**, light/dark theme, time-zone setting.
+- **Updates:** checks the public GitHub releases API from Settings > Advanced.
 
-   This will start your application and enable hot-reloading for both frontend and backend changes.
+## The problem it solves
 
-3. To build your application for production, use:
+Companies running their own PBX usually hand staff a generic softphone that is
+heavy, English-only, or awkward with right-to-left text and Persian digits.
+Ringo is a small, fast alternative focused on the shortest path to a call, with
+first-class Persian support, and it does not need a cloud account or any
+telemetry: accounts, contacts and history stay on your machine, and SIP
+passwords are kept in the operating system keyring.
 
-   ```
-   wails3 build
-   ```
+## Install
 
-   This will create a production-ready executable in the `build` directory.
+Download the installer for your system from the
+[Releases](https://github.com/mrmmg/ringo/releases) page:
 
-## Exploring Wails3 Features
+| System | File |
+|---|---|
+| Windows 10 / 11 | `ringo_<version>_windows_amd64_setup.exe` |
+| Linux | `ringo_<version>_linux_amd64.AppImage` |
+| macOS | `ringo_<version>_macos_universal.dmg` |
 
-Now that you have your project set up, it's time to explore the features that Wails3 offers:
+Builds are not code-signed yet, so Windows and macOS warn on first launch:
 
-1. **Check out the examples**: The best way to learn is by example. Visit the `examples` directory in the `v3/examples` directory to see various sample applications.
+- **Windows:** SmartScreen shows "Windows protected your PC". Click **More info**,
+  then **Run anyway**.
+- **macOS:** Gatekeeper refuses to open the app. Right-click (or Control-click) the
+  app, choose **Open**, then confirm. If it still says the app is damaged, run
+  `xattr -dr com.apple.quarantine /Applications/Ringo.app`.
+- **Linux:** make the AppImage executable (`chmod +x ringo_*.AppImage`) and run it.
 
-2. **Run an example**: To run any of the examples, navigate to the example's directory and use:
+## Build from source
 
-   ```
-   go run .
-   ```
+Requirements: Go, Node.js 22, the [Wails 3](https://v3.wails.io) CLI
+(`go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0`), a C toolchain
+(the audio backend uses cgo) and, on Linux, `libgtk-4-dev`,
+`libwebkitgtk-6.0-dev` and `libasound2-dev`.
 
-   Note: Some examples may be under development during the alpha phase.
+```
+wails3 dev                 # run with hot reload
+SOFTPHONE_MOCK=1 wails3 dev   # run against a simulated engine, no PBX needed
+wails3 build               # production build into bin/
+go test ./...              # Go tests
+cd frontend && npx vitest run   # frontend tests
+```
 
-3. **Explore the documentation**: Visit the [Wails3 documentation](https://v3.wails.io/) for in-depth guides and API references.
+## Releases
 
-4. **Join the community**: Have questions or want to share your progress? Join the [Wails Discord](https://discord.gg/JDdSxwjhGf) or visit the [Wails discussions on GitHub](https://github.com/wailsapp/wails/discussions).
+Versions follow [Semantic Versioning](https://semver.org/), including
+pre-releases such as `1.0.0-rc1`. Pushing a tag like `v1.0.0-rc1` makes GitHub
+Actions build all three platforms and publish a release. See
+[CHANGELOG.md](CHANGELOG.md).
 
-## Project Structure
+## License
 
-Take a moment to familiarize yourself with your project structure:
-
-- `frontend/`: Contains your frontend code (HTML, CSS, JavaScript/TypeScript)
-- `main.go`: The entry point of your Go backend
-- `app.go`: Define your application structure and methods here
-- `wails.json`: Configuration file for your Wails project
-
-## Next Steps
-
-1. Modify the frontend in the `frontend/` directory to create your desired UI.
-2. Add backend functionality in `main.go`.
-3. Use `wails3 dev` to see your changes in real-time.
-4. When ready, build your application with `wails3 build`.
-
-Happy coding with Wails3! If you encounter any issues or have questions, don't hesitate to consult the documentation or reach out to the Wails community.
+MIT, see [LICENSE](LICENSE). Third-party assets and the icon attribution are in
+[NOTICE.md](NOTICE.md).
