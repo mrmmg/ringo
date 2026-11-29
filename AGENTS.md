@@ -91,7 +91,7 @@ exit code: the npm "unknown config" warning is noise, not a result.
 - Semantic Versioning with pre-releases: `X.Y.Z` and `X.Y.Z-rcN` (also `-rc.N`).
   Tags are `vX.Y.Z[-rcN]`. First release: `v1.0.0-rc1`.
 - `Version` in `version.go` is `dev` locally and is set in release builds with
-  `-ldflags "-X main.Version=<version>"` (from `build/version.sh`: `$VERSION` or
+  `-ldflags "-X main.Version=<version>"` (the `VERSION` var in `Taskfile.yml`: `$VERSION` or
   the latest git tag).
 - `release.yml` builds Windows (NSIS installer), Linux (AppImage) and macOS
   (universal dmg) and publishes a GitHub Release; versions containing `-` are

@@ -26,7 +26,7 @@ func MappedAddr(conn *net.UDPConn, server string, timeout time.Duration) (string
 	if _, _, err := net.SplitHostPort(server); err != nil {
 		server = net.JoinHostPort(server, "3478")
 	}
-	raddr, err := net.ResolveUDPAddr("udp", server)
+	raddr, err := net.ResolveUDPAddr("udp4", server)
 	if err != nil {
 		return "", 0, fmt.Errorf("stun: resolve %s: %w", server, err)
 	}

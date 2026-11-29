@@ -7,6 +7,13 @@ a release is created from each `vX.Y.Z[-rcN]` git tag.
 
 ## [Unreleased]
 
+## [1.0.0-rc3]
+
+### Fixed
+- Windows release build: the version is computed inline in the Taskfile instead
+  of by a shell script, which Windows cannot execute.
+- macOS: RTP and STUN sockets are IPv4 (`udp4`) so the DSCP marking is applied.
+
 ## [1.0.0-rc2]
 
 ### Fixed

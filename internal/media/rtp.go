@@ -53,7 +53,7 @@ func Listen(minPort, maxPort int) (*Session, error) {
 	for i := 0; i < 100; i++ {
 		p := minPort + rand.Intn(maxPort-minPort+1)
 		p &^= 1 // even ports for RTP
-		c, err := net.ListenUDP("udp", &net.UDPAddr{Port: p})
+		c, err := net.ListenUDP("udp4", &net.UDPAddr{Port: p}) // SDP advertises IPv4 only; a dual-stack socket ignores IP_TOS on macOS
 		if err == nil {
 			return &Session{conn: c, ssrc: rand.Uint32(), seq: uint16(rand.Uint32()), ts: rand.Uint32(), closed: make(chan struct{})}, nil
 		}
