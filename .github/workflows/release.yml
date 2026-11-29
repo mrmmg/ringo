@@ -1,0 +1,163 @@
+name: Release
+
+# Pushing a tag like v1.0.0 (or v1.0.0-rc1 for a pre-release) builds the Windows
+# installer, the Linux AppImage and the macOS dmg and publishes a GitHub Release.
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Check tag
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - id: v
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if ! echo "$tag" | grep -Eq '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$'; then
+            echo "::error::'$tag' is not a valid semantic version tag (expected vMAJOR.MINOR.PATCH[-prerelease], e.g. v1.0.0-rc1)"
+            exit 1
+          fi
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+
+  linux:
+    name: Linux (AppImage)
+    needs: version
+    runs-on: ubuntu-24.04
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      CGO_ENABLED: "1"
+      APPIMAGE_EXTRACT_AND_RUN: "1" # runners have no FUSE
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev libasound2-dev wget file
+      - run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0
+      - run: go test ./...
+      - name: Build and package
+        run: |
+          wails3 task version:sync
+          wails3 build
+          wails3 task linux:create:appimage
+          mkdir dist
+          mv bin/*.AppImage "dist/ringo_${VERSION}_linux_amd64.AppImage"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: dist/*
+
+  windows:
+    name: Windows (installer)
+    needs: version
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      CGO_ENABLED: "1" # the audio backend (malgo) needs cgo; the runner ships mingw gcc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: choco install nsis -y --no-progress
+      - run: echo "C:\Program Files (x86)\NSIS" >> "$GITHUB_PATH"
+      - run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0
+      - run: go test ./...
+      - name: Build and package
+        run: |
+          wails3 task version:sync
+          wails3 build
+          wails3 task windows:create:nsis:installer
+          mkdir dist
+          mv bin/ringo-amd64-installer.exe "dist/ringo_${VERSION}_windows_amd64_setup.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/*
+
+  macos:
+    name: macOS (dmg)
+    needs: version
+    runs-on: macos-14
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0
+      - run: go test ./...
+      - name: Build universal app
+        run: |
+          wails3 task version:sync
+          wails3 task darwin:package:universal
+          wails3 task darwin:create:dmg
+          mkdir dist
+          mv bin/*.dmg "dist/ringo_${VERSION}_macos_universal.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: dist/*
+
+  publish:
+    name: Publish release
+    needs: [version, linux, windows, macos]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Release notes from CHANGELOG.md
+        run: |
+          # Section "## [X.Y.Z...] ..." up to the next "## ["; a pre-release falls back to its X.Y.Z entry.
+          notes() {
+            awk -v v="$1" '
+              /^## \[/ { if (on) exit; on = index($0, "[" v "]") == 4 ; next }
+              on { print }' CHANGELOG.md
+          }
+          notes "$VERSION" > notes.md
+          [ -s notes.md ] || notes "${VERSION%%-*}" > notes.md
+          [ -s notes.md ] || echo "No changelog entry for ${VERSION}; see the commit history." > notes.md
+      - name: Checksums
+        run: cd dist && sha256sum * > SHA256SUMS.txt
+      - name: Create release
+        run: |
+          flag=""
+          case "$VERSION" in *-*) flag="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --title "Ringo ${VERSION}" \
+            --notes-file notes.md $flag
