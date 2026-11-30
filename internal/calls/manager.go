@@ -47,6 +47,8 @@ type Call struct {
 	AnsweredAt *time.Time `json:"answeredAt,omitempty"`
 	Result     Result     `json:"result,omitempty"`
 	EndCode    int        `json:"endCode,omitempty"`
+	// EndReason is the reason phrase the server sent with the final response (may be empty).
+	EndReason string `json:"endReason,omitempty"`
 }
 
 // Sink receives state changes (the Wails layer turns them into events).
@@ -138,7 +140,7 @@ func (m *Manager) Handle(e engine.Event) {
 			State: Ended, StartedAt: now, Result: ResultForwarded, EndCode: 302})
 	case engine.EvCallClosed:
 		if c := m.calls[e.Call]; c != nil {
-			c.State, c.EndCode = Ended, e.Code
+			c.State, c.EndCode, c.EndReason = Ended, e.Code, e.Reason
 			c.Result = m.resultFor(c)
 			delete(m.localEnd, c.ID)
 			ended = append(ended, m.snapshot(c))

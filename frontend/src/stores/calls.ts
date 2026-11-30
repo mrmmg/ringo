@@ -10,12 +10,23 @@ export const useCalls = defineStore("calls", () => {
   const history = useHistory();
   const settings = useSettings();
 
+  // An outgoing call that failed (busy, unavailable...) stays on the call screen briefly
+  // so the user sees why, instead of being thrown back to the dialer.
+  const failedCall = ref<CallInfo>();
+  let failTimer: ReturnType<typeof setTimeout> | undefined;
+  function showFailure(c: CallInfo) {
+    failedCall.value = c;
+    clearTimeout(failTimer);
+    failTimer = setTimeout(() => (failedCall.value = undefined), 4000);
+  }
+
   const incoming = computed(() => calls.value.filter((c) => c.state === "ringing_in"));
   /** Foreground call: the active one, else the newest non-ringing call. */
   const current = computed(
     () =>
       calls.value.find((c) => c.state === "active") ??
-      [...calls.value].reverse().find((c) => c.state !== "ringing_in" && c.state !== "ended"),
+      [...calls.value].reverse().find((c) => c.state !== "ringing_in" && c.state !== "ended") ??
+      failedCall.value,
   );
   const held = computed(() => calls.value.filter((c) => c.state === "held" && c.id !== current.value?.id));
 
@@ -34,6 +45,7 @@ export const useCalls = defineStore("calls", () => {
     const offState = ipc.onCallState(upsert);
     const offEnd = ipc.onCallEnded((c) => {
       calls.value = calls.value.filter((x) => x.id !== c.id);
+      if (record && c.direction === "out" && !c.answeredAt && (c.endCode ?? 0) >= 300 && c.endCode !== 487) showFailure(c);
       if (!record) return;
       history.record(c);
       if (c.result === "missed") missedCount.value++;

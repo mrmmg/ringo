@@ -132,6 +132,11 @@ func (m *MockEngine) Dial(_ context.Context, acc AccountID, target string) (Call
 		if m.isClosed(id) {
 			return
 		}
+		if code, reason := mockFailure(target); code != 0 {
+			time.Sleep(m.RingDelay)
+			_ = m.close(id, code, reason)
+			return
+		}
 		m.emit(Event{Kind: EvCallRinging, Account: acc, Call: id, Remote: target})
 		time.Sleep(m.AnswerDelay)
 		if m.isClosed(id) {
@@ -140,6 +145,25 @@ func (m *MockEngine) Dial(_ context.Context, acc AccountID, target string) (Call
 		m.emit(Event{Kind: EvCallEstablished, Account: acc, Call: id, Remote: target})
 	}()
 	return id, nil
+}
+
+// mockFailure picks a failure by the last digit of the dialed number so the
+// UI can be tested: 9 busy, 8 unavailable, 7 declined, 6 not found.
+func mockFailure(target string) (int, string) {
+	if target == "" {
+		return 0, ""
+	}
+	switch target[len(target)-1] {
+	case '9':
+		return 486, "Busy Here"
+	case '8':
+		return 480, "Temporarily Unavailable"
+	case '7':
+		return 603, "Decline"
+	case '6':
+		return 404, "Not Found"
+	}
+	return 0, ""
 }
 
 // SimulateIncoming injects an incoming call as if the PBX sent an INVITE.

@@ -14,4 +14,6 @@ export interface CallInfo {
   answeredAt?: string | null;
   result?: CallResult;
   endCode?: number;
+  /** Reason phrase the server sent with the final response, when any. */
+  endReason?: string;
 }

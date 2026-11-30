@@ -30,8 +30,22 @@ const elapsed = computed(() => {
   const a = call.value?.answeredAt;
   return a ? formatDuration((now.value - new Date(a).getTime()) / 1000, settings.locale) : "";
 });
+// Known codes get a friendly text; others get a generic text for their class, plus
+// the code and the reason phrase the server sent, so the user can see what happened.
+function failureText(code: number, reason?: string) {
+  const known: Record<number, string> = {
+    486: "busy", 600: "busy", 404: "notFound", 604: "notFound", 480: "unavailable", 603: "declined",
+  };
+  const k = known[code];
+  const detail = [code || "", reason].filter(Boolean).join(" ");
+  if (k) return `${t(`call.${k}`)}${detail ? ` (${digits(detail, settings.locale)})` : ""}`;
+  const cls = code >= 500 && code < 600 ? "server" : code >= 400 && code < 500 ? "request" : code >= 600 && code < 700 ? "global" : "generic";
+  return `${t(`call.fail_${cls}`)}${detail ? ` — ${t("call.serverSaid", { detail: digits(detail, settings.locale) })}` : ""}`;
+}
 const stateText = computed(() => {
   switch (call.value?.state) {
+    case "ended":
+      return failureText(call.value.endCode ?? 0, call.value.endReason);
     case "dialing": return t("call.dialing");
     case "ringing_out": return t("call.ringing");
     case "held": return t("call.held");
@@ -92,7 +106,7 @@ async function end() {
         <div v-if="elapsed" dir="ltr" class="mt-1.5 text-timer font-medium tracking-[2px]">{{ elapsed }}</div>
       </div>
 
-      <div class="flex flex-none gap-3">
+      <div v-if="call.state !== 'ended'" class="flex flex-none gap-3">
         <div @click="toggleMute"><CallControl :icon="call.muted ? IconMicOff : IconMic" :label="t('call.mute')" :on="call.muted" /></div>
         <div @click="toggleHold"><CallControl :icon="IconHold" :label="t('call.hold')" :on="call.state === 'held'" /></div>
         <div @click="showPad = !showPad"><CallControl :icon="IconKeypad" :label="t('call.keypad')" :on="showPad" /></div>
@@ -115,11 +129,11 @@ async function end() {
           <BaseButton variant="secondary" @click="confirming = false">{{ t("common.no") }}</BaseButton>
         </div>
       </div>
-      <BaseButton v-else variant="end-call" class="flex-none !shrink-0" @click="end"><IconCallEnd class="h-6 w-6" aria-hidden="true" />{{ t("home.endCall") }}</BaseButton>
+      <BaseButton v-else-if="call.state !== 'ended'" variant="end-call" class="flex-none !shrink-0" @click="end"><IconCallEnd class="h-6 w-6" aria-hidden="true" />{{ t("home.endCall") }}</BaseButton>
      </div>
     </section>
 
-    <aside class="flex w-full flex-none flex-col gap-4">
+    <aside v-if="call.state !== 'ended'" class="flex w-full flex-none flex-col gap-4">
       <div class="flex flex-col gap-2.5 rounded-lg border border-border bg-surface p-4">
         <div class="text-small font-bold text-text-2">{{ t("call.quickTransfer") }}</div>
         <div class="flex flex-wrap gap-2">
