@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from "vue";
-import { useRouter } from "vue-router";
+import { computed, onMounted, reactive, ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useContacts, type Contact, type NumberKind } from "@/stores/contacts";
 import { useCalls } from "@/stores/calls";
@@ -19,6 +19,7 @@ import StatusBanner from "@/components/base/StatusBanner.vue";
 
 const { t } = useI18n();
 const router = useRouter();
+const route = useRoute();
 const store = useContacts();
 const calls = useCalls();
 const settings = useSettings();
@@ -41,6 +42,14 @@ async function dial(n: string) {
 function startNew() {
   editing.value = { name: "", email: "", notes: "", favorite: false, numbers: [{ kind: "extension", value: "" }] };
 }
+// "Add as contact" from Recents: open the form pre-filled; nothing is saved until the user confirms.
+onMounted(() => {
+  const n = String(route.query.add ?? "");
+  if (!n) return;
+  selectedId.value = undefined;
+  editing.value = { name: String(route.query.name ?? ""), email: "", notes: "", favorite: false, numbers: [{ kind: /^\+?\d{7,}$/.test(n) ? "mobile" : "extension", value: n }] };
+  void router.replace({ path: "/contacts" });
+});
 function startEdit(c: Contact) {
   editing.value = JSON.parse(JSON.stringify(c));
 }

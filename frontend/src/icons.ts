@@ -22,3 +22,4 @@ export { default as IconForward } from "~icons/hugeicons/arrow-right-01";
 export { default as IconClose } from "~icons/hugeicons/cancel-01";
 export { default as IconMicOff } from "~icons/hugeicons/mic-off-01";
 export { default as IconCheck } from "~icons/hugeicons/tick-02";
+export { default as IconUserAdd } from "~icons/hugeicons/user-add-01";

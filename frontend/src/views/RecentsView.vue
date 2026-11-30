@@ -5,21 +5,23 @@ import { useI18n } from "vue-i18n";
 import { useHistory, type HistoryEntry } from "@/stores/history";
 import { useCalls } from "@/stores/calls";
 import { useSettings } from "@/stores/settings";
-import { dayKey, digits, formatDate, formatTime } from "@/lib/format";
+import { dayKey, digits, formatDate, formatDuration, formatTime } from "@/lib/format";
+import { entriesFor, statsOf } from "@/lib/callStats";
+import { useContacts } from "@/stores/contacts";
 import { normalizeNumber } from "@/lib/phone";
 import { useCallNames } from "@/lib/useCallNames";
 import SearchField from "@/components/base/SearchField.vue";
 import FilterChip from "@/components/base/FilterChip.vue";
 import CallRow from "@/components/base/CallRow.vue";
-import Avatar from "@/components/base/Avatar.vue";
 import BaseButton from "@/components/base/BaseButton.vue";
-import { IconPhone, IconTrash } from "@/icons";
+import { IconForward, IconPhone, IconTrash, IconUserAdd } from "@/icons";
 
 const { t } = useI18n();
 const router = useRouter();
 const history = useHistory();
 const calls = useCalls();
 const settings = useSettings();
+const contacts = useContacts();
 const { nameFor } = useCallNames();
 
 const q = ref("");
@@ -61,22 +63,21 @@ const groups = computed(() => {
   return out;
 });
 const selected = computed(() => history.items.find((e) => e.id === selectedId.value));
-const forSelected = computed(() => (selected.value ? history.items.filter((e) => e.remote === selected.value!.remote) : []));
-const avg = computed(() => {
-  const answered = forSelected.value.filter((e) => e.durationS > 0);
-  if (!answered.length) return "0:00";
-  const s = Math.round(answered.reduce((a, e) => a + e.durationS, 0) / answered.length);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-});
+const stats = computed(() => statsOf(selected.value ? entriesFor(history.items, selected.value.remote) : []));
+// Clicking the open row again collapses it.
+const toggle = (id: string) => (selectedId.value = selectedId.value === id ? undefined : id);
 
 const time = (e: HistoryEntry) => formatTime(new Date(e.startedAt), settings.locale, settings.timeZone);
+const query = (e: HistoryEntry) => ({ n: e.remote, name: e.remoteName ?? "" });
+const addContact = (e: HistoryEntry) => router.push({ path: "/contacts", query: { add: e.remote, name: e.remoteName ?? "" } });
+const details = (e: HistoryEntry) => router.push({ path: "/recents/details", query: query(e) });
 async function dial(n: string) {
   if (await calls.placeCall(n)) router.push("/call");
 }
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-auto px-4 pt-3">
+  <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-auto px-4 pt-3 pb-2">
     <section class="flex min-w-0 flex-1 flex-col gap-3.5">
       <div class="flex flex-col gap-2">
         <div class="flex-1"><SearchField v-model="q" :placeholder="t('recents.search')" /></div>
@@ -93,18 +94,32 @@ async function dial(n: string) {
           <template v-if="g.list.length">
             <div class="px-1 pt-2 text-caption font-bold text-text-3">{{ g.title }}</div>
             <div class="overflow-hidden rounded-lg border border-border bg-surface">
-              <CallRow
-                v-for="e in g.list"
-                :key="e.id"
-                :name="nameFor(e.remote, e.remoteName)"
-                :number="e.remote"
-                :direction="e.direction"
-                :missed="e.result === 'missed'"
-                :time="time(e)"
-                :selected="e.id === selectedId"
-                @select="selectedId = e.id"
-                @call="dial(e.remote)"
-              />
+              <div v-for="e in g.list" :key="e.id" class="border-b border-divider last:border-b-0">
+                <CallRow
+                  :name="nameFor(e.remote, e.remoteName)"
+                  :number="e.remote"
+                  :direction="e.direction"
+                  :missed="e.result === 'missed'"
+                  :time="time(e)"
+                  :selected="e.id === selectedId"
+                  @select="toggle(e.id)"
+                  @call="dial(e.remote)"
+                />
+                <div v-if="e.id === selectedId" class="flex flex-col gap-3 bg-accent-wash px-4 pb-4 pt-2">
+                  <div class="flex gap-2">
+                    <BaseButton class="flex-1" @click="dial(e.remote)"><IconPhone class="h-5 w-5" aria-hidden="true" />{{ t("home.call") }}</BaseButton>
+                    <BaseButton variant="secondary" class="flex-1" @click="history.remove(e.id); selectedId = undefined"><IconTrash class="h-5 w-5" aria-hidden="true" />{{ t("recents.delete") }}</BaseButton>
+                  </div>
+                  <div class="flex justify-around rounded-md border border-divider bg-surface py-2.5 text-center">
+                    <div><div class="text-[16px] font-bold">{{ digits(stats.count, settings.locale) }}</div><div class="text-[12px] text-text-3">{{ t("recents.calls") }}</div></div>
+                    <div><div class="text-[16px] font-bold">{{ formatDuration(stats.average, settings.locale) }}</div><div class="text-[12px] text-text-3">{{ t("recents.average") }}</div></div>
+                  </div>
+                  <div class="flex gap-2">
+                    <BaseButton v-if="!contacts.lookup(e.remote)" variant="tonal" class="flex-1" @click="addContact(e)"><IconUserAdd class="h-5 w-5" aria-hidden="true" />{{ t("recents.addContact") }}</BaseButton>
+                    <BaseButton variant="tonal" class="flex-1" @click="details(e)">{{ t("recents.moreDetails") }}<IconForward class="h-5 w-5 rtl:rotate-180" aria-hidden="true" /></BaseButton>
+                  </div>
+                </div>
+              </div>
             </div>
           </template>
         </template>
@@ -112,30 +127,5 @@ async function dial(n: string) {
       </div>
     </section>
 
-    <aside class="mb-4 flex w-full flex-none flex-col items-center gap-3.5 rounded-xl border border-border bg-surface p-6">
-      <p v-if="!selected" class="my-auto text-small text-text-3">{{ t("recents.select") }}</p>
-      <template v-else>
-        <Avatar :name="nameFor(selected.remote, selected.remoteName)" :size="72" />
-        <div class="text-center">
-          <div class="text-title font-bold">{{ nameFor(selected.remote, selected.remoteName) }}</div>
-          <div dir="ltr" class="mt-1 text-small text-text-3">{{ digits(selected.remote, settings.locale) }}</div>
-        </div>
-        <div class="flex w-full gap-2.5">
-          <BaseButton class="flex-1" @click="dial(selected.remote)"><IconPhone class="h-5 w-5" aria-hidden="true" />{{ t("home.call") }}</BaseButton>
-          <BaseButton variant="secondary" class="flex-1" @click="history.remove(selected.id); selectedId = undefined"><IconTrash class="h-5 w-5" aria-hidden="true" />{{ t("recents.delete") }}</BaseButton>
-        </div>
-        <div class="flex w-full justify-around border-y border-divider py-3 text-center">
-          <div><div class="text-[18px] font-bold">{{ digits(forSelected.length, settings.locale) }}</div><div class="text-[12px] text-text-3">{{ t("recents.calls") }}</div></div>
-          <div><div class="text-[18px] font-bold">{{ digits(avg, settings.locale) }}</div><div class="text-[12px] text-text-3">{{ t("recents.average") }}</div></div>
-        </div>
-        <div class="w-full">
-          <div class="mb-1.5 text-caption font-bold text-text-3">{{ t("recents.last") }}</div>
-          <div v-for="e in forSelected.slice(0, 4)" :key="e.id" class="flex h-[34px] items-center justify-between text-small">
-            <span class="font-semibold" :class="e.result === 'missed' ? 'text-danger-text' : ''">{{ t(`call.${e.result === "missed" ? "missed" : e.direction}`) }}</span>
-            <span class="text-text-3">{{ time(e) }}</span>
-          </div>
-        </div>
-      </template>
-    </aside>
   </div>
 </template>

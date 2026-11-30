@@ -73,6 +73,13 @@ export default {
     unknown: "ناشناس",
   },
   recents: {
+    addContact: "افزودن به مخاطبین",
+    moreDetails: "جزئیات بیشتر",
+    back: "بازگشت",
+    history: "تاریخچه تماس‌ها",
+    noHistory: "تماسی برای این شماره نیست.",
+    totalTalk: "مجموع مکالمه",
+    deleteAll: "حذف همه‌ی تماس‌های این شماره",
     search: "جستجو در تماس‌ها",
     all: "همه",
     missed: "بی‌پاسخ",

@@ -75,6 +75,13 @@ const en: Messages = {
     unknown: "Unknown",
   },
   recents: {
+    addContact: "Add as contact",
+    moreDetails: "More details",
+    back: "Back",
+    history: "Call history",
+    noHistory: "No calls for this number.",
+    totalTalk: "Total talk time",
+    deleteAll: "Delete all for this number",
     search: "Search calls",
     all: "All",
     missed: "Missed",

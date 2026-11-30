@@ -5,6 +5,7 @@ export const router = createRouter({
   routes: [
     { path: "/", component: () => import("./views/HomeView.vue") },
     { path: "/recents", component: () => import("./views/RecentsView.vue") },
+    { path: "/recents/details", component: () => import("./views/RecentDetailView.vue") },
     { path: "/contacts", component: () => import("./views/ContactsView.vue") },
     { path: "/call", component: () => import("./views/CallView.vue") },
     { path: "/incoming", component: () => import("./views/IncomingView.vue"), meta: { bare: true } },
