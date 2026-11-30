@@ -7,6 +7,22 @@ a release is created from each `vX.Y.Z[-rcN]` git tag.
 
 ## [Unreleased]
 
+## [1.1.0]
+
+### Added
+- Recents: clicking a call expands a card under that row (call, delete, call
+  count, average duration, add as contact, more details) instead of a panel
+  below the whole list.
+- Recents details page with every call for a number and totals.
+- "Add as contact" opens the contact form pre-filled; nothing is saved until
+  you confirm.
+
+### Fixed
+- A failed outgoing call (busy, unavailable, not found, declined, server error)
+  no longer sends you straight back to the dialer: the call screen stays for a
+  few seconds and shows what happened, including the SIP code and the reason
+  the server sent.
+
 ## [1.0.0]
 
 First stable release. It contains everything from the 1.0.0 release candidates:
