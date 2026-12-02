@@ -7,6 +7,21 @@ a release is created from each `vX.Y.Z[-rcN]` git tag.
 
 ## [Unreleased]
 
+## [1.2.0]
+
+### Added
+- A ringback tone plays while an outgoing call is ringing.
+- Switch the microphone and speaker during a call.
+
+### Changed
+- A failed outgoing call stays on screen with the reason in red and a back
+  button.
+
+### Fixed
+- The SIP status of a failed outgoing call is now reported correctly.
+- The dialer no longer jumps when contact suggestions appear.
+- Enter dials again after clicking a navigation tab.
+
 ## [1.1.0]
 
 ### Added
