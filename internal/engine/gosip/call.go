@@ -57,6 +57,7 @@ type call struct {
 	endOnce  sync.Once
 	silent   bool // forwarded before ringing: manager already told
 	fwdSent  atomic.Bool
+	mediaOn  atomic.Bool // audio devices are in use for this call
 	amu      sync.Mutex // serializes Answer (user vs auto-answer)
 	ringSent atomic.Bool
 }
@@ -136,6 +137,7 @@ func (e *Engine) startMedia(c *call) error {
 		}
 		src, sink = au.Source(), au.Sink()
 	}
+	c.mediaOn.Store(au != nil)
 	c.rtp.SetMuted(muted)
 	c.rtp.OnDTMF = func(d rune) {
 		e.emit(engine.Event{Kind: engine.EvDTMF, Account: c.acc, Call: engine.CallID(c.id), Digit: d})
@@ -640,15 +642,36 @@ func (e *Engine) TransferBlind(ctx context.Context, id engine.CallID, target str
 	return nil
 }
 
-// SetAudioDevices remembers the devices; they are applied when a call's media starts.
+// SetAudioDevices remembers the devices. They apply to the next call, and also to a call
+// in progress: reopening is transparent to RTP, which reads from the shared sample rings.
 func (e *Engine) SetAudioDevices(ctx context.Context, in, out *string) error {
 	e.mu.Lock()
-	defer e.mu.Unlock()
+	oldIn, oldOut := e.devIn, e.devOut
 	if in != nil {
 		e.devIn = *in
 	}
 	if out != nil {
 		e.devOut = *out
+	}
+	changed := e.devIn != oldIn || e.devOut != oldOut
+	au, newIn, newOut := e.audio, e.devIn, e.devOut
+	live := false
+	for _, c := range e.calls {
+		if c.mediaOn.Load() {
+			live = true
+			break
+		}
+	}
+	e.mu.Unlock()
+	if changed && live && au != nil {
+		if err := au.Open(newIn, newOut); err != nil {
+			// Open closes the working devices first: put the previous ones back so the call keeps its audio.
+			e.mu.Lock()
+			e.devIn, e.devOut = oldIn, oldOut
+			e.mu.Unlock()
+			_ = au.Open(oldIn, oldOut)
+			return err
+		}
 	}
 	return nil
 }

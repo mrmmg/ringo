@@ -6,12 +6,13 @@ import { useCalls } from "@/stores/calls";
 import { useContacts } from "@/stores/contacts";
 import { useSettings } from "@/stores/settings";
 import { digits, formatDuration } from "@/lib/format";
-import { ipc } from "@/ipc";
+import { ipc, type AudioDevice } from "@/ipc";
 import { useNow } from "@/lib/useNow";
 import Avatar from "@/components/base/Avatar.vue";
 import CallControl from "@/components/base/CallControl.vue";
+import DeviceMenu from "@/components/base/DeviceMenu.vue";
 import BaseButton from "@/components/base/BaseButton.vue";
-import { IconCallEnd, IconHold, IconKeypad, IconMic, IconMicOff, IconTransfer } from "@/icons";
+import { IconCallEnd, IconHold, IconKeypad, IconMic, IconMicOff, IconSpeaker, IconTransfer } from "@/icons";
 import Keypad from "@/components/base/Keypad.vue";
 import TextField from "@/components/base/TextField.vue";
 
@@ -58,6 +59,27 @@ const secondsLeft = computed(() => Math.max(0, Math.ceil((calls.failUntil - now.
 function backHome() {
   calls.dismissFailure();
   void router.replace("/");
+}
+
+// Switching devices mid-call: the choice is saved as the new default too, like in Jitsi.
+const devices = ref<AudioDevice[]>([]);
+const deviceError = ref("");
+async function loadDevices() {
+  try {
+    devices.value = await ipc.audio.devices();
+  } catch (e) {
+    deviceError.value = String((e as Error)?.message ?? e);
+  }
+}
+const deviceOptions = (input: boolean) => [
+  { value: "", label: t("settings.audio.systemDefault") },
+  ...devices.value.filter((d) => d.input === input).map((d) => ({ value: d.id, label: d.name })),
+];
+const inputOptions = computed(() => deviceOptions(true));
+const outputOptions = computed(() => deviceOptions(false));
+function pickDevice(kind: "inputDevice" | "outputDevice", v: string) {
+  deviceError.value = "";
+  settings[kind] = v;
 }
 
 const showPad = ref(false);
@@ -115,11 +137,33 @@ async function end() {
       </div>
 
       <div v-if="call.state !== 'ended'" class="flex flex-none gap-3">
-        <div @click="toggleMute"><CallControl :icon="call.muted ? IconMicOff : IconMic" :label="t('call.mute')" :on="call.muted" /></div>
+        <DeviceMenu
+          :icon="call.muted ? IconMicOff : IconMic"
+          :label="t('call.mute')"
+          :on="call.muted"
+          :options="inputOptions"
+          :selected="settings.inputDevice"
+          :menu-label="t('call.inputDevice')"
+          @toggle="toggleMute"
+          @open="loadDevices"
+          @pick="(v) => pickDevice('inputDevice', v)"
+        />
+        <DeviceMenu
+          :icon="IconSpeaker"
+          :label="t('call.speaker')"
+          :options="outputOptions"
+          :selected="settings.outputDevice"
+          :menu-label="t('call.outputDevice')"
+          @toggle="loadDevices"
+          @open="loadDevices"
+          @pick="(v) => pickDevice('outputDevice', v)"
+        />
         <div @click="toggleHold"><CallControl :icon="IconHold" :label="t('call.hold')" :on="call.state === 'held'" /></div>
         <div @click="showPad = !showPad"><CallControl :icon="IconKeypad" :label="t('call.keypad')" :on="showPad" /></div>
         <div @click="showTransfer = !showTransfer"><CallControl :icon="IconTransfer" :label="t('call.transfer')" :on="showTransfer" /></div>
       </div>
+
+      <p v-if="deviceError || settings.saveError" role="alert" class="flex-none text-center text-small text-danger-text">{{ deviceError || settings.saveError }}</p>
 
       <div v-if="showPad" class="w-full max-w-[280px] flex-none">
         <div dir="ltr" class="mb-2 h-7 text-center text-[20px] tracking-[1px]">{{ sent }}</div>
