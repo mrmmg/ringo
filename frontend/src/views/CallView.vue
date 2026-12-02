@@ -53,6 +53,13 @@ const stateText = computed(() => {
   }
 });
 
+const secondsLeft = computed(() => Math.max(0, Math.ceil((calls.failUntil - now.value) / 1000)));
+
+function backHome() {
+  calls.dismissFailure();
+  void router.replace("/");
+}
+
 const showPad = ref(false);
 const showTransfer = ref(false);
 const transferTo = ref("");
@@ -102,7 +109,8 @@ async function end() {
       <div class="flex flex-none flex-col items-center gap-2.5">
         <Avatar :name="name" :size="112" />
         <div class="mt-1.5 text-display font-bold">{{ name }}</div>
-        <div class="text-[14px] text-text-3"><span dir="ltr">{{ digits(call.remote, settings.locale) }}</span> · {{ stateText }}</div>
+        <div class="text-[14px] text-text-3"><span dir="ltr">{{ digits(call.remote, settings.locale) }}</span><template v-if="call.state !== 'ended'"> · {{ stateText }}</template></div>
+        <div v-if="call.state === 'ended'" role="alert" class="mt-1 max-w-full text-center text-body font-bold text-danger-text">{{ stateText }}</div>
         <div v-if="elapsed" dir="ltr" class="mt-1.5 text-timer font-medium tracking-[2px]">{{ elapsed }}</div>
       </div>
 
@@ -129,7 +137,11 @@ async function end() {
           <BaseButton variant="secondary" @click="confirming = false">{{ t("common.no") }}</BaseButton>
         </div>
       </div>
-      <BaseButton v-else-if="call.state !== 'ended'" variant="end-call" class="flex-none !shrink-0" @click="end"><IconCallEnd class="h-6 w-6" aria-hidden="true" />{{ t("home.endCall") }}</BaseButton>
+      <div v-else-if="call.state === 'ended'" class="flex flex-none flex-col items-center gap-3">
+        <span class="text-small text-text-3">{{ t("call.closingIn", { n: digits(String(secondsLeft), settings.locale) }) }}</span>
+        <BaseButton variant="secondary" @click="backHome">{{ t("call.backHome") }}</BaseButton>
+      </div>
+      <BaseButton v-else variant="end-call" class="flex-none !shrink-0" @click="end"><IconCallEnd class="h-6 w-6" aria-hidden="true" />{{ t("home.endCall") }}</BaseButton>
      </div>
     </section>
 

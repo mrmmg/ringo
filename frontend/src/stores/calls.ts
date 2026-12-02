@@ -13,11 +13,19 @@ export const useCalls = defineStore("calls", () => {
   // An outgoing call that failed (busy, unavailable...) stays on the call screen briefly
   // so the user sees why, instead of being thrown back to the dialer.
   const failedCall = ref<CallInfo>();
+  const FAIL_SECONDS = 10;
+  const failUntil = ref(0);
   let failTimer: ReturnType<typeof setTimeout> | undefined;
   function showFailure(c: CallInfo) {
     failedCall.value = c;
+    failUntil.value = Date.now() + FAIL_SECONDS * 1000;
     clearTimeout(failTimer);
-    failTimer = setTimeout(() => (failedCall.value = undefined), 4000);
+    failTimer = setTimeout(() => (failedCall.value = undefined), FAIL_SECONDS * 1000);
+  }
+
+  function dismissFailure() {
+    clearTimeout(failTimer);
+    failedCall.value = undefined;
   }
 
   const incoming = computed(() => calls.value.filter((c) => c.state === "ringing_in"));
@@ -30,7 +38,11 @@ export const useCalls = defineStore("calls", () => {
   );
   const held = computed(() => calls.value.filter((c) => c.state === "held" && c.id !== current.value?.id));
 
+  // Ids that already ended: a late "dialing" snapshot (Dial emits it after the engine may have
+  // closed a fast-failing call) must not resurrect them as a ghost call.
+  const endedIds = new Set<string>();
   function upsert(c: CallInfo) {
+    if (endedIds.has(c.id)) return;
     const i = calls.value.findIndex((x) => x.id === c.id);
     if (i >= 0) calls.value[i] = c;
     else {
@@ -44,8 +56,9 @@ export const useCalls = defineStore("calls", () => {
     void ipc.calls.list().then((l) => (calls.value = l));
     const offState = ipc.onCallState(upsert);
     const offEnd = ipc.onCallEnded((c) => {
+      endedIds.add(c.id);
       calls.value = calls.value.filter((x) => x.id !== c.id);
-      if (record && c.direction === "out" && !c.answeredAt && (c.endCode ?? 0) >= 300 && c.endCode !== 487) showFailure(c);
+      if (record && c.direction === "out" && !c.answeredAt && ((c.endCode ?? 0) >= 300 || !c.endCode) && c.endCode !== 487) showFailure(c);
       if (!record) return;
       history.record(c);
       if (c.result === "missed") missedCount.value++;
@@ -79,5 +92,5 @@ export const useCalls = defineStore("calls", () => {
   const hold = (id: string, on: boolean) => ipc.calls.hold(id, on);
   const mute = (id: string, on: boolean) => ipc.calls.mute(id, on);
 
-  return { calls, incoming, current, held, missedCount, lastError, placeCall, start, dial, answer, reject, hangup, hold, mute };
+  return { failUntil, dismissFailure, calls, incoming, current, held, missedCount, lastError, placeCall, start, dial, answer, reject, hangup, hold, mute };
 });

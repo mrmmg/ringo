@@ -41,6 +41,7 @@ const en: Messages = {
     quickTransfer: "Quick transfer",
     note: "Call note",
     notePlaceholder: "Write a note about this call",
+    closingIn: "Returning to home in {n} s",
     backHome: "Back to home",
     established: "Call in progress",
     ringing: "Ringing",

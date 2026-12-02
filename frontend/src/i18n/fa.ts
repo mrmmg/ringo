@@ -39,6 +39,7 @@ export default {
     quickTransfer: "انتقال سریع",
     note: "یادداشت تماس",
     notePlaceholder: "یادداشت این تماس را اینجا بنویسید",
+    closingIn: "بازگشت به خانه تا {n} ثانیه دیگر",
     backHome: "بازگشت به خانه",
     established: "تماس برقرار است",
     ringing: "در حال زنگ‌خوردن",
