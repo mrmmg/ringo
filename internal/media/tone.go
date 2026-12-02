@@ -38,6 +38,9 @@ func synth(pattern []burst, silenceMs int) []int16 {
 	return append(out, make([]int16, toneRate*silenceMs/1000)...)
 }
 
+// RingbackTone is what the caller hears while the far end rings (425 Hz, 1 s on / 3 s off).
+func RingbackTone() []int16 { return synth([]burst{{[]float64{425}, 1000}}, 3000) }
+
 // BuiltinRingtones returns the bundled set (all under 30 s, loopable).
 func BuiltinRingtones() []Ringtone {
 	return []Ringtone{

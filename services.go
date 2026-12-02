@@ -51,6 +51,13 @@ func (s eventSink) track(c calls.Call, on bool) {
 }
 
 func (s eventSink) CallState(c calls.Call) {
+	if s.ringer != nil {
+		if c.State == calls.RingingOut {
+			s.ringer.StartRingback()
+		} else {
+			s.ringer.StopRingback()
+		}
+	}
 	s.track(c, c.State == calls.RingingIn)
 	if s.desktop != nil {
 		s.desktop.OnCallState(c)
@@ -58,6 +65,9 @@ func (s eventSink) CallState(c calls.Call) {
 	s.app.Event.Emit("call:state", c)
 }
 func (s eventSink) CallEnded(c calls.Call) {
+	if s.ringer != nil {
+		s.ringer.StopRingback()
+	}
 	s.track(c, false)
 	if s.desktop != nil {
 		s.desktop.OnCallEnded(c)

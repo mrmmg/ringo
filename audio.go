@@ -24,8 +24,9 @@ type AudioService struct {
 	dir   string       // custom ringtones live here
 	set   *SettingsService
 
-	mu      sync.Mutex
-	stopper func()
+	mu       sync.Mutex
+	stopper  func()
+	ringback func()
 }
 
 func NewAudioService(a *media.Audio, dir string, set *SettingsService) *AudioService {
@@ -172,6 +173,36 @@ func (s *AudioService) StartRinging() {
 }
 
 func (s *AudioService) StopRinging() { s.stop() }
+
+// StartRingback loops the "remote is ringing" tone on the call output device.
+func (s *AudioService) StartRingback() {
+	if s.audio == nil {
+		return
+	}
+	s.mu.Lock()
+	running := s.ringback != nil
+	s.mu.Unlock()
+	if running {
+		return
+	}
+	stop, err := s.audio.Play(media.RingbackTone(), true, s.set.current().OutputDevice, 0.5)
+	if err != nil {
+		return
+	}
+	s.mu.Lock()
+	s.ringback = stop
+	s.mu.Unlock()
+}
+
+func (s *AudioService) StopRingback() {
+	s.mu.Lock()
+	st := s.ringback
+	s.ringback = nil
+	s.mu.Unlock()
+	if st != nil {
+		st()
+	}
+}
 
 // KeyTone plays a short local DTMF tone (setting "play keypad tones").
 func (s *AudioService) KeyTone(digit string) error {
