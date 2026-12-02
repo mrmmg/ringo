@@ -69,6 +69,12 @@ const isEditable = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName));
 const isInteractive = (el: EventTarget | null) => el instanceof HTMLElement && !!el.closest("button, a, [role=button], [role=radio], [role=switch]");
 
+/** Typing digits means "I'm dialing": a focused nav button (e.g. Home) must not swallow the later Enter. */
+function releaseFocus() {
+  const a = document.activeElement;
+  if (a instanceof HTMLElement && isInteractive(a)) a.blur();
+}
+
 function onKey(e: KeyboardEvent) {
   if (isCtrl(e) && keyOf(e) === "k") {
     e.preventDefault();
@@ -81,9 +87,11 @@ function onKey(e: KeyboardEvent) {
   const k = dialKeyOf(e);
   if (k) {
     e.preventDefault();
+    releaseFocus();
     press(k);
   } else if (e.key === "Backspace") {
     e.preventDefault();
+    releaseFocus();
     backspace();
   } else if (e.key === "Escape") query.value = "";
   else if (e.key === "Enter" && !isInteractive(e.target)) {
