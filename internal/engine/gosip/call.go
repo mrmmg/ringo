@@ -259,8 +259,12 @@ func (e *Engine) runOutgoing(ctx context.Context, c *call, a *account) {
 	if err != nil {
 		code, reason := 0, err.Error()
 		var dr sipgo.ErrDialogResponse
+		var drp *sipgo.ErrDialogResponse
 		switch {
-		case errors.As(err, &dr):
+		// sipgo returns the error both by value and by pointer; match each.
+		case errors.As(err, &drp) && drp.Res != nil:
+			code, reason = int(drp.Res.StatusCode), drp.Res.Reason
+		case errors.As(err, &dr) && dr.Res != nil:
 			code, reason = int(dr.Res.StatusCode), dr.Res.Reason
 		case errors.Is(err, context.Canceled):
 			code, reason = 487, "Request Terminated"
