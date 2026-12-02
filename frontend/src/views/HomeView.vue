@@ -113,9 +113,9 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
     <template v-else>
       <CommandField ref="field" v-model="query" :label="t('home.placeholder')" :placeholder="t('home.placeholder')" @submit="submit" />
 
-      <div v-if="matches.length" class="flex flex-col gap-2">
-        <h2 class="text-[14px] font-bold text-text-2">{{ t("home.matches") }}</h2>
-        <div class="grid grid-cols-1 gap-2">
+      <!-- Fixed-height slot: suggestions scroll inside it, so the keypad never moves or gets covered. -->
+      <div class="h-[132px] flex-none overflow-y-auto" :aria-label="t('home.matches')">
+        <div v-if="matches.length" class="grid grid-cols-1 gap-2">
           <ContactCard v-for="c in matches" :key="c.id" :name="c.name" :number="shownNumber(c)" :more="moreCount(c)" @call="callContact(c)" />
         </div>
       </div>
