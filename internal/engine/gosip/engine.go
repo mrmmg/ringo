@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net"
 	"strconv"
 	"sync"
@@ -241,6 +242,7 @@ func (e *Engine) Register(ctx context.Context, cfg engine.AccountConfig, secret 
 	e.mu.Unlock()
 
 	if err := e.register(ctx, a, e.regExpiry()); err != nil {
+		slog.Warn("sip: registration failed", "account", cfg.ID, "domain", cfg.Domain, "err", err)
 		cancel()
 		ev := engine.Event{Kind: engine.EvRegistrationFailed, Account: cfg.ID, Reason: err.Error()}
 		var re ErrRegistration
@@ -250,6 +252,7 @@ func (e *Engine) Register(ctx context.Context, cfg engine.AccountConfig, secret 
 		e.emit(ev)
 		return err
 	}
+	slog.Info("sip: registered", "account", cfg.ID, "domain", cfg.Domain)
 	e.emit(engine.Event{Kind: engine.EvRegistrationOK, Account: cfg.ID})
 	go e.refresh(rctx, a)
 	return nil
@@ -268,6 +271,7 @@ func (e *Engine) refresh(ctx context.Context, a *account) {
 		err := e.register(rc, a, e.regExpiry())
 		cancel()
 		if err != nil {
+			slog.Warn("sip: re-registration failed", "account", a.cfg.ID, "err", err)
 			e.emit(engine.Event{Kind: engine.EvRegistrationFailed, Account: a.cfg.ID, Reason: err.Error()})
 			every = 15 * time.Second
 			continue

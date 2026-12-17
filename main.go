@@ -8,12 +8,14 @@ import (
 	"context"
 	"log"
 	"os"
+	"runtime"
 	"time"
 
 	"github.com/example/softphone/internal/autostart"
 	"github.com/example/softphone/internal/calls"
 	"github.com/example/softphone/internal/engine"
 	"github.com/example/softphone/internal/engine/gosip"
+	"github.com/example/softphone/internal/logging"
 	"github.com/example/softphone/internal/media"
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/services/notifications"
@@ -47,6 +49,10 @@ func main() {
 		log.Fatal(err)
 	}
 
+	level := new(slog.LevelVar)
+	defer logging.Setup(dir, level)()
+	slog.Info("ringo starting", "version", Version, "os", runtime.GOOS, "arch", runtime.GOARCH)
+
 	var eng engine.SipEngine
 	var mock *engine.MockEngine
 	var audio *media.Audio
@@ -57,7 +63,7 @@ func main() {
 	} else {
 		gs = gosip.New()
 		if au, err := media.NewAudio(); err != nil {
-			log.Printf("audio unavailable, calls will be silent: %v", err)
+			slog.Error("audio unavailable, calls will be silent", "err", err)
 		} else {
 			audio = au
 			gs.SetAudio(au)
@@ -65,7 +71,6 @@ func main() {
 		eng = gs
 	}
 
-	level := new(slog.LevelVar)
 	var settings *SettingsService
 	var desktop *Desktop
 	settings = NewSettingsService(dir, level, func(c Settings) error {

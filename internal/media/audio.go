@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"log/slog"
 	"sync"
 	"time"
 
@@ -105,15 +106,32 @@ func (a *Audio) Open(inputID, outputID string) error {
 	if err != nil {
 		return err
 	}
+	slog.Info("audio: opening devices", "input", inputID, "output", outputID)
+	// A denied macOS microphone permission does not fail Start: the device
+	// delivers only zeros. Warn once if no signal arrives for ~3 s.
+	var silentSamples, seenSignal int
 	capDev, err := malgo.InitDevice(a.ctx.Context, a.cfg(malgo.Capture, in), malgo.DeviceCallbacks{
 		Data: func(_, in []byte, _ uint32) {
 			s := make([]int16, len(in)/2)
+			nonZero := false
 			for i := range s {
 				s[i] = int16(binary.LittleEndian.Uint16(in[i*2:]))
+				if s[i] != 0 {
+					nonZero = true
+				}
+			}
+			if seenSignal == 0 {
+				if nonZero {
+					seenSignal = 1
+					slog.Debug("audio: microphone delivers signal")
+				} else if silentSamples += len(s); silentSamples == 8000*3 || (silentSamples > 8000*3 && silentSamples-len(s) < 8000*3) {
+					slog.Warn("audio: microphone delivered only silence for 3 s; on macOS check System Settings > Privacy & Security > Microphone")
+				}
 			}
 			a.mic.Write(s)
 		}})
 	if err != nil {
+		slog.Error("audio: microphone init failed", "err", err)
 		return fmt.Errorf("audio: microphone: %w", err)
 	}
 	playDev, err := malgo.InitDevice(a.ctx.Context, a.cfg(malgo.Playback, out), malgo.DeviceCallbacks{
@@ -125,15 +143,18 @@ func (a *Audio) Open(inputID, outputID string) error {
 			}
 		}})
 	if err != nil {
+		slog.Error("audio: speaker init failed", "err", err)
 		capDev.Uninit()
 		return fmt.Errorf("audio: speaker: %w", err)
 	}
 	if err := capDev.Start(); err != nil {
+		slog.Error("audio: microphone start failed", "err", err)
 		capDev.Uninit()
 		playDev.Uninit()
 		return fmt.Errorf("audio: start microphone: %w", err)
 	}
 	if err := playDev.Start(); err != nil {
+		slog.Error("audio: speaker start failed", "err", err)
 		capDev.Uninit()
 		playDev.Uninit()
 		return fmt.Errorf("audio: start speaker: %w", err)

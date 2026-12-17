@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net"
 	"strings"
 	"sync"
@@ -58,7 +59,7 @@ type call struct {
 	silent   bool // forwarded before ringing: manager already told
 	fwdSent  atomic.Bool
 	mediaOn  atomic.Bool // audio devices are in use for this call
-	amu      sync.Mutex // serializes Answer (user vs auto-answer)
+	amu      sync.Mutex  // serializes Answer (user vs auto-answer)
 	ringSent atomic.Bool
 }
 
@@ -96,6 +97,7 @@ func (e *Engine) end(c *call, code int, reason string) {
 		if idle && au != nil {
 			au.Release() // do not keep the microphone open between calls
 		}
+		slog.Info("sip: call closed", "call", c.id, "code", code, "reason", reason)
 		if !c.silent {
 			e.emit(engine.Event{Kind: engine.EvCallClosed, Account: c.acc, Call: engine.CallID(c.id), Remote: c.remote, Code: code, Reason: reason})
 		}
@@ -120,6 +122,7 @@ func (e *Engine) localOffer(ip string, port int, dir media.Direction) media.Offe
 func (e *Engine) startMedia(c *call) error {
 	pt, ok := media.Negotiate(c.offer, supported)
 	if !ok {
+		slog.Warn("sip: no common codec", "call", c.id)
 		return errors.New("no common codec")
 	}
 	codec, _ := media.ByPT(pt)
@@ -133,6 +136,7 @@ func (e *Engine) startMedia(c *call) error {
 	var sink media.PCMSink
 	if au != nil {
 		if err := au.Open(in, out); err != nil {
+			slog.Error("sip: cannot open audio devices", "call", c.id, "err", err)
 			return err
 		}
 		src, sink = au.Source(), au.Sink()
@@ -142,6 +146,7 @@ func (e *Engine) startMedia(c *call) error {
 	c.rtp.OnDTMF = func(d rune) {
 		e.emit(engine.Event{Kind: engine.EvDTMF, Account: c.acc, Call: engine.CallID(c.id), Digit: d})
 	}
+	slog.Info("sip: media started", "call", c.id, "codec", codec.Name, "remote", fmt.Sprintf("%s:%d", c.offer.IP, c.offer.Port), "audio", au != nil, "muted", muted)
 	c.rtp.Start(&net.UDPAddr{IP: net.ParseIP(c.offer.IP), Port: c.offer.Port}, codec, c.offer.DTMFPT, src, sink)
 	return nil
 }
