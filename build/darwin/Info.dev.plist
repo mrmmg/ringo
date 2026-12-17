@@ -21,6 +21,8 @@
             <string>appicon</string>
         <key>LSMinimumSystemVersion</key>
             <string>12.0.0</string>
+        <key>NSMicrophoneUsageDescription</key>
+            <string>Ringo needs the microphone so the other party can hear you during calls.</string>
         <key>NSHighResolutionCapable</key>
             <string>true</string>
         <key>NSHumanReadableCopyright</key>
