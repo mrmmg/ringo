@@ -7,6 +7,18 @@ a release is created from each `vX.Y.Z[-rcN]` git tag.
 
 ## [Unreleased]
 
+## [1.3.0]
+
+### Added
+- The app now writes `app.log` (in the `logs` folder, opened by Settings >
+  Advanced > Open logs) and honours the log level setting. SIP registration,
+  call and audio-device events are logged.
+- A warning is logged when the microphone delivers only silence.
+
+### Fixed
+- macOS: the app now asks for microphone permission, so the other party can
+  hear you.
+
 ## [1.2.0]
 
 ### Added
